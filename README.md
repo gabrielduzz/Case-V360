@@ -1,14 +1,14 @@
 # Decisões de Arquitetura e Trade-offs (O que eles pediram)
 
-**Stack Escolhida:** Ruby on Rails, PostgreSQL. *(Podes já documentar que escolheste PostgreSQL porque é robusto, seguro e o padrão de mercado para produção, ao contrário do SQLite).* 
+**Stack Escolhida:** Ruby on Rails, PostgreSQL. 
 
 ## Segurança (O foco da vaga)
 
-Documenta que a segurança foi pensada desde a conceção (*Security by Design*). Menciona que vais utilizar ferramentas de análise estática como o **Brakeman** para evitar vulnerabilidades (Injeção de SQL, XSS, etc.) e o **Pundit** para garantir que um utilizador não aceda às tarefas de outro.
+A segurança foi pensada desde a conceção (*Security by Design*). Uso de ferramentas de análise estática como o **Brakeman** para evitar vulnerabilidades (Injeção de SQL, XSS, etc.) e o **Pundit** para garantir que um utilizador não aceda às tarefas de outro.
 
 ## Modelagem da Base de Dados
 
-Descreve brevemente as tuas tabelas. Exemplo: "Teremos a tabela `Users` (gerida pelo Devise), `Lists` (pertence a um User) e `Items` (pertencem a uma List)."
+Teremos a tabela `Users` (gerida pelo Devise), `Lists` (pertence a um User) e `Items` (pertencem a uma List).
 
 ## Estratégia de Utilização de IA (Codex)
 

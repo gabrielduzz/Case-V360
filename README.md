@@ -1,19 +1,24 @@
-# Decisões de Arquitetura e Trade-offs (O que eles pediram)
+# README
 
-**Stack Escolhida:** Ruby on Rails, PostgreSQL. 
+This README would normally document whatever steps are necessary to get the
+application up and running.
 
-## Segurança (O foco da vaga)
+Things you may want to cover:
 
-A segurança foi pensada desde a conceção (*Security by Design*). Uso de ferramentas de análise estática como o **Brakeman** para evitar vulnerabilidades (Injeção de SQL, XSS, etc.) e o **Pundit** para garantir que um utilizador não aceda às tarefas de outro.
+* Ruby version
 
-## Modelagem da Base de Dados
+* System dependencies
 
-Teremos a tabela `Users` (gerida pelo Devise), `Lists` (pertence a um User) e `Items` (pertencem a uma List).
+* Configuration
 
-## Estratégia de Utilização de IA (Codex)
+* Database creation
 
-A Inteligência Artificial foi utilizada como um *Pair Programmer* (*Piloto/Co-piloto*) seguindo os princípios de *Extreme Programming*. A IA não foi utilizada para gerar a aplicação inteira com um único prompt, mas sim de forma iterativa para:
+* Database initialization
 
-1. Gerar o boilerplate inicial dos testes TDD (`RSpec`).
-2. Fazer code review focado em segurança a cada Pull Request.
-3. Auxiliar na refatoração de métodos complexos.
+* How to run the test suite
+
+* Services (job queues, cache servers, search engines, etc.)
+
+* Deployment instructions
+
+* ...

@@ -1,4 +1,3 @@
-# spec/requests/lists_spec.rb
 require "rails_helper"
 
 RSpec.describe "Lists", type: :request do
@@ -100,6 +99,99 @@ RSpec.describe "Lists", type: :request do
       end.not_to change(List, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  describe "GET /lists/:id/edit" do
+    it "allows the owner to access the edit page" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista do Dono", user: user)
+
+      sign_in user
+
+      get edit_list_path(list)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Lista do Dono")
+    end
+
+    it "returns a 404 Not Found when a different user tries to access edit" do
+      owner = User.create!(email: "owner@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
+      hacker = User.create!(email: "hacker@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
+      list = List.create!(title: "Lista Privada", user: owner)
+
+      sign_in hacker
+
+      get edit_list_path(list)
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "PATCH /lists/:id" do
+    it "allows the owner to update the list" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Titulo Antigo", user: user)
+
+      sign_in user
+
+      patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(lists_path)
+      expect(list.reload.title).to eq("Titulo Atualizado")
+    end
+
+    it "returns a 404 Not Found when a different user tries to update the list" do
+      owner = User.create!(email: "owner@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
+      hacker = User.create!(email: "hacker@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
+      list = List.create!(title: "Lista Privada", user: owner)
+
+      sign_in hacker
+
+      patch list_path(list), params: { list: { title: "Tentativa de Invasao" } }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "DELETE /lists/:id" do
+    it "allows the owner to destroy the list" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista para Excluir", user: user)
+
+      sign_in user
+
+      expect do
+        delete list_path(list)
+      end.to change(List, :count).by(-1)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(lists_path)
+    end
+
+    it "returns a 404 Not Found when a different user tries to destroy the list" do
+      owner = User.create!(email: "owner@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
+      hacker = User.create!(email: "hacker@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
+      list = List.create!(title: "Lista Privada", user: owner)
+
+      sign_in hacker
+
+      delete list_path(list)
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

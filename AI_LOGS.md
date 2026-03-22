@@ -443,3 +443,349 @@ Atualização do config/routes.rb (adicionando :new e :create ao resources).
 O código atualizado do app/controllers/lists_controller.rb.
 
 O código da view app/views/lists/new.html.erb usando form_with(model: @list), classes do Tailwind, e um bloco para exibir os erros de validação (se houverem).
+
+```ruby
+# config/routes.rb
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  devise_for :users
+
+  root "home#index"
+
+  resources :lists, only: %i[index new create]
+end
+```
+
+```ruby
+# app/controllers/lists_controller.rb
+class ListsController < ApplicationController
+  before_action :authenticate_user!
+
+  def index
+    @lists = current_user.lists
+  end
+
+  def new
+    @list = current_user.lists.build
+  end
+
+  def create
+    @list = current_user.lists.build(list_params)
+
+    if @list.save
+      redirect_to lists_path
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def list_params
+    params.require(:list).permit(:title)
+  end
+end
+```
+
+```erb
+<%# app/views/lists/new.html.erb %>
+<div class="mx-auto max-w-2xl px-6 py-10">
+  <div class="rounded-2xl bg-white p-8 shadow ring-1 ring-slate-200">
+    <h1 class="text-2xl font-bold text-slate-900">Nova Lista</h1>
+
+    <% if @list.errors.any? %>
+      <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4">
+        <h2 class="text-sm font-semibold text-red-700">
+          Nao foi possivel salvar a lista:
+        </h2>
+
+        <ul class="mt-2 space-y-1 text-sm text-red-600">
+          <% @list.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with(model: @list, class: "mt-6 space-y-6") do |form| %>
+      <div>
+        <%= form.label :title, "Titulo", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :title,
+                            class: "block w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" %>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <%= form.submit "Salvar Lista",
+                        class: "inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700" %>
+        <%= link_to "Voltar",
+                    lists_path,
+                    class: "text-sm font-medium text-slate-600 hover:text-slate-900" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+```
+
+Preciso adicionar os testes para as ações edit, update e destroy no nosso spec/requests/lists_spec.rb.
+
+Cenários de teste:
+
+O Dono da Lista pode acessar o edit, atualizar a lista (update) e excluí-la (destroy).
+
+Segurança (IDOR): Se um usuário (Hacker) tentar acessar o edit, update ou destroy de uma lista que pertence a OUTRO usuário, a aplicação DEVE lançar o erro ActiveRecord::RecordNotFound (status 404). O controller deve ser forçado a usar o escopo current_user.lists.find.
+
+Me dê APENAS os novos blocos describe para o RSpec. Quero a Fase Red.
+
+describe "GET /lists/:id/edit" do
+  it "allows the owner to access the edit page" do
+    user = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    list = List.create!(title: "Lista do Dono", user: user)
+
+    sign_in user
+
+    get edit_list_path(list)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Lista do Dono")
+  end
+
+  it "raises ActiveRecord::RecordNotFound when a different user tries to access edit" do
+    owner = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    hacker = User.create!(
+      email: "hacker@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    list = List.create!(title: "Lista Privada", user: owner)
+
+    sign_in hacker
+
+    expect do
+      get edit_list_path(list)
+    end.to raise_error(ActiveRecord::RecordNotFound)
+  end
+end
+
+describe "PATCH /lists/:id" do
+  it "allows the owner to update the list" do
+    user = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    list = List.create!(title: "Titulo Antigo", user: user)
+
+    sign_in user
+
+    patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to(lists_path)
+    expect(list.reload.title).to eq("Titulo Atualizado")
+  end
+
+  it "raises ActiveRecord::RecordNotFound when a different user tries to update the list" do
+    owner = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    hacker = User.create!(
+      email: "hacker@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    list = List.create!(title: "Lista Privada", user: owner)
+
+    sign_in hacker
+
+    expect do
+      patch list_path(list), params: { list: { title: "Tentativa de Invasao" } }
+    end.to raise_error(ActiveRecord::RecordNotFound)
+  end
+end
+
+describe "DELETE /lists/:id" do
+  it "allows the owner to destroy the list" do
+    user = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    list = List.create!(title: "Lista para Excluir", user: user)
+
+    sign_in user
+
+    expect do
+      delete list_path(list)
+    end.to change(List, :count).by(-1)
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to(lists_path)
+  end
+
+  it "raises ActiveRecord::RecordNotFound when a different user tries to destroy the list" do
+    owner = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    hacker = User.create!(
+      email: "hacker@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+
+    list = List.create!(title: "Lista Privada", user: owner)
+
+    sign_in hacker
+
+    expect do
+      delete list_path(list)
+    end.to raise_error(ActiveRecord::RecordNotFound)
+  end
+end
+
+Os testes falharam com sucesso na Fase Red, reclamando que faltam as rotas edit_list_path e list_path.
+
+Vamos para a Fase Green. Gere o código necessário para fazer os 12 testes passarem.
+
+Requisitos rigorosos para o ListsController:
+
+Atualize o config/routes.rb (você pode alterar para resources :lists completo agora, ou adicionar as actions faltantes).
+
+Crie um método privado set_list e use-o como before_action para as actions edit, update e destroy.
+
+Segurança (IDOR): O método set_list DEVE OBRIGATORIAMENTE buscar a lista usando @list = current_user.lists.find(params[:id]).
+
+Implemente as actions edit, update (com strong parameters) e destroy.
+
+Me forneça APENAS os seguintes códigos:
+
+Atualização do config/routes.rb.
+
+O código completo e atualizado do app/controllers/lists_controller.rb.
+
+O código de uma view simples app/views/lists/edit.html.erb.
+
+```ruby
+# config/routes.rb
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  devise_for :users
+
+  root "home#index"
+
+  resources :lists
+end
+```
+
+```ruby
+# app/controllers/lists_controller.rb
+class ListsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_list, only: %i[edit update destroy]
+
+  def index
+    @lists = current_user.lists
+  end
+
+  def new
+    @list = current_user.lists.build
+  end
+
+  def create
+    @list = current_user.lists.build(list_params)
+
+    if @list.save
+      redirect_to lists_path
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit; end
+
+  def update
+    if @list.update(list_params)
+      redirect_to lists_path
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @list.destroy
+    redirect_to lists_path
+  end
+
+  private
+
+  def set_list
+    @list = current_user.lists.find(params[:id])
+  end
+
+  def list_params
+    params.require(:list).permit(:title)
+  end
+end
+```
+
+```erb
+<%# app/views/lists/edit.html.erb %>
+<div class="mx-auto max-w-2xl px-6 py-10">
+  <div class="rounded-2xl bg-white p-8 shadow ring-1 ring-slate-200">
+    <h1 class="text-2xl font-bold text-slate-900">Editar Lista</h1>
+
+    <% if @list.errors.any? %>
+      <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4">
+        <h2 class="text-sm font-semibold text-red-700">
+          Nao foi possivel atualizar a lista:
+        </h2>
+
+        <ul class="mt-2 space-y-1 text-sm text-red-600">
+          <% @list.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with(model: @list, class: "mt-6 space-y-6") do |form| %>
+      <div>
+        <%= form.label :title, "Titulo", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :title,
+                            class: "block w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" %>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <%= form.submit "Atualizar Lista",
+                        class: "inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700" %>
+        <%= link_to "Voltar",
+                    lists_path,
+                    class: "text-sm font-medium text-slate-600 hover:text-slate-900" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+```
+
+A IA gerou o teste de IDOR usando raise_error(ActiveRecord::RecordNotFound). Porém, identifiquei que o Rails 8 mapeia essa exceção nativamente para um status 404 (Not Found) no ambiente de Request Specs. Refatorei o teste manualmente para validar a resposta HTTP (expect(response).to have_http_status(:not_found)), tornando o teste mais fiel ao comportamento real de produção.

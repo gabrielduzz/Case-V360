@@ -1,0 +1,131 @@
+Atue como um Desenvolvedor Rails Sênior especialista em testes (TDD) e segurança. Estamos desenvolvendo uma aplicação de To-Do List usando Rails 8, PostgreSQL, RSpec e Devise. Quero implementar a Autenticação de Usuários.
+
+Como sigo a metodologia TDD rigorosamente, escreva para mim um System Spec com RSpec que verifique dois cenários de Registro de Usuário :
+
+O fluxo feliz (usuário preenche email e senhas válidas e é registrado com sucesso).
+
+O fluxo triste (usuário tenta se registrar com senhas que não combinam ou email inválido e recebe um erro).
+
+Regra estrita: Me dê APENAS o código do arquivo de teste RSpec e o caminho da pasta onde devo salvá-lo (ex: spec/system/...). NÃO me dê os comandos para instalar ou configurar o Devise ainda. Quero ver o teste falhar primeiro
+
+`spec/system/user_registration_spec.rb`
+
+```ruby
+require "rails_helper"
+
+RSpec.describe "User registration", type: :system do
+  before do
+    driven_by(:rack_test)
+  end
+
+  describe "sign up" do
+    it "registers the user successfully with valid email and matching passwords" do
+      visit new_user_registration_path
+
+      fill_in "Email", with: "jane.doe@example.com"
+      fill_in "Password", with: "SecurePass123!"
+      fill_in "Password confirmation", with: "SecurePass123!"
+      click_button "Sign up"
+
+      expect(page).to have_current_path(root_path)
+      expect(page).to have_content("Welcome! You have signed up successfully.")
+      expect(page).to have_content("jane.doe@example.com")
+    end
+
+    it "shows validation errors when the email is invalid or the passwords do not match" do
+      visit new_user_registration_path
+
+      fill_in "Email", with: "invalid_email"
+      fill_in "Password", with: "SecurePass123!"
+      fill_in "Password confirmation", with: "DifferentPass123!"
+      click_button "Sign up"
+
+      expect(page).to have_current_path(user_registration_path)
+      expect(page).to have_content("Email is invalid")
+      expect(page).to have_content("Password confirmation doesn't match Password")
+    end
+  end
+end
+```
+
+Atue como um Desenvolvedor Rails Sênior. Meu teste de sistema do Devise acabou de falhar na fase Green do TDD com o erro: NameError: undefined local variable or method 'root_path'. Sei que o Devise tenta redirecionar para o root_path após o cadastro com sucesso, mas ainda não criei essa rota.
+
+Por favor, gere o código mínimo necessário para resolver isso:
+
+Um HomeController com uma action index.
+
+O código HTML simples para a view index.html.erb (usando algumas classes do Tailwind CSS para dar boas-vindas).
+
+O código atualizado do config/routes.rb definindo o root.
+
+Me entregue APENAS os blocos de código e o caminho exato de onde devo criar/salvar cada arquivo.
+
+`app/controllers/home_controller.rb`
+
+```ruby
+class HomeController < ApplicationController
+  def index; end
+end
+```
+
+`app/views/home/index.html.erb`
+
+```erb
+<div class="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-6">
+  <div class="rounded-2xl bg-white p-10 shadow-lg ring-1 ring-slate-200">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+      Bem-vindo a sua To-Do List
+    </h1>
+
+    <p class="mt-4 text-base text-slate-600">
+      Sua autenticacao foi concluida com sucesso.
+    </p>
+  </div>
+</div>
+```
+
+`config/routes.rb`
+
+```ruby
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  root "home#index"
+end
+```
+
+Aprendizado: A IA muitas vezes perde o contexto de arquivos modificados por generators do Rails. Precisei debugar um erro de rotas porque a IA sobrescreveu o devise_for :users do meu routes.rb
+
+A IA fez o teste esperando a flash message do Devise, mas não me instruiu a colocar o renderizador de flash messages no application.html.erb. Adicionei manualmente para o teste passar.
+
+A IA gerou um teste que espera ver o e-mail do usuário logado na tela inicial. Pedi para ela atualizar a view do HomeController para refletir o estado de autenticação do Devise.
+
+Atue como um Desenvolvedor Rails Sênior. Meu teste de sistema RSpec falhou na etapa final do 'caminho feliz' do registro do Devise com o erro: expected to find text "jane.doe@example.com". O teste espera que o e-mail do usuário logado apareça na tela inicial após o redirecionamento.
+
+Por favor, me forneça o código atualizado para a view app/views/home/index.html.erb. Use a variável auxiliar current_user do Devise para exibir o e-mail do usuário caso ele esteja logado. Aproveite e já inclua um botão de 'Sair' (Logout) estilizado com Tailwind CSS. Mantenha o código simples e direto.
+
+<div class="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-6">
+  <div class="w-full rounded-2xl bg-white p-10 shadow-lg ring-1 ring-slate-200">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+      Bem-vindo a sua To-Do List
+    </h1>
+
+    <p class="mt-4 text-base text-slate-600">
+      Sua autenticacao foi concluida com sucesso.
+    </p>
+
+    <% if current_user %>
+      <div class="mt-6 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+        <p class="text-sm font-medium text-slate-700">Usuario logado:</p>
+        <p class="mt-1 text-lg font-semibold text-slate-900"><%= current_user.email %></p>
+      </div>
+
+      <div class="mt-6">
+        <%= button_to "Sair",
+                      destroy_user_session_path,
+                      method: :delete,
+                      class: "inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700" %>
+      </div>
+    <% end %>
+  </div>
+</div>

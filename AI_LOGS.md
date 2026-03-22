@@ -129,3 +129,49 @@ Por favor, me forneça o código atualizado para a view app/views/home/index.htm
     <% end %>
   </div>
 </div>
+
+
+Atue como um Desenvolvedor Rails Sênior guiado por TDD. Acabamos de modelar nosso banco de dados. Temos um User (já criado com Devise). Agora preciso criar o modelo List (Lista de tarefas).
+
+De acordo com meu diagrama, a List deve pertencer a um User (associação belongs_to) e deve exigir que o campo title esteja presente (validação de presença).
+
+Escreva para mim APENAS o código do teste de unidade (Model Spec) usando RSpec para o modelo List que valide esses dois cenários (a associação com usuário e a obrigatoriedade do título). Indique o caminho do arquivo onde devo salvá-lo (ex: spec/models/list_spec.rb). NÃO me dê o código da implementação ou o comando do generator do Rails ainda, quero ver o teste falhar na fase Red.
+
+require "rails_helper"
+
+RSpec.describe List, type: :model do
+  describe "associations" do
+    it "belongs to a user" do
+      association = described_class.reflect_on_association(:user)
+
+      expect(association.macro).to eq(:belongs_to)
+    end
+  end
+
+  describe "validations" do
+    it "is valid with a title and a user" do
+      user = User.new(
+        email: "jane.doe@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = described_class.new(title: "Personal Tasks", user: user)
+
+      expect(list).to be_valid
+    end
+
+    it "is invalid without a title" do
+      user = User.new(
+        email: "jane.doe@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = described_class.new(title: nil, user: user)
+
+      expect(list).not_to be_valid
+      expect(list.errors[:title]).to include("can't be blank")
+    end
+  end
+end

@@ -298,3 +298,148 @@ RSpec.describe "Lists", type: :request do
   end
 end
 
+Durante a implementação do ListsController, o teste apontou que o método lists não existia no current_user. Identifiquei que a associação has_many estava ausente no modelo User e a adicionei com dependent: :destroy para garantir a integridade do banco de dados.
+
+Baseado nas nossas regras (.codex/rules/), vamos expandir o ListsController.
+
+Preciso adicionar ao nosso Request Spec (spec/requests/lists_spec.rb) os testes para a criação de listas (ações new e create).
+
+Cenários de teste:
+
+GET /lists/new: Deve renderizar o formulário de nova lista para usuários autenticados (status 200).
+
+POST /lists:
+
+Com parâmetros válidos (title preenchido): Deve criar a lista associada ao current_user e redirecionar para o index (status 302).
+
+Com parâmetros inválidos (title vazio): NÃO deve criar a lista e deve re-renderizar o formulário (status 422 Unprocessable Entity).
+
+Me forneça APENAS a atualização do arquivo de teste spec/requests/lists_spec.rb com esses novos blocos describe. Quero ver os testes falharem na Fase Red.
+
+# spec/requests/lists_spec.rb
+require "rails_helper"
+
+RSpec.describe "Lists", type: :request do
+  describe "GET /lists" do
+    it "redirects unauthenticated users to the sign in page" do
+      get lists_path
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "allows an authenticated user to access the index" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      get lists_path
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "shows only the authenticated user's lists" do
+      user_a = User.create!(
+        email: "usera@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      user_b = User.create!(
+        email: "userb@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list_a = List.create!(title: "Lista A", user: user_a)
+      List.create!(title: "Lista B", user: user_b)
+
+      sign_in user_a
+
+      get lists_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(list_a.title)
+      expect(response.body).not_to include("Lista B")
+    end
+  end
+
+  describe "GET /lists/new" do
+    it "renders the new list form for authenticated users" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      get new_list_path
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe "POST /lists" do
+    it "creates a list associated with the current_user and redirects to index with valid params" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      expect do
+        post lists_path, params: { list: { title: "Nova Lista" } }
+      end.to change(List, :count).by(1)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(lists_path)
+      expect(List.last.user).to eq(user)
+      expect(List.last.title).to eq("Nova Lista")
+    end
+
+    it "does not create a list and re-renders the form with status unprocessable_entity for invalid params" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      expect do
+        post lists_path, params: { list: { title: "" } }
+      end.not_to change(List, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+end
+
+Os testes falharam com sucesso na Fase Red (faltam rotas, ações e a view).
+
+Vamos para a Fase Green. Gere o código necessário para fazer os testes passarem, seguindo nossas regras de Segurança e Clean Code (.codex/rules/).
+
+Requisitos rigorosos para o ListsController:
+
+Adicione as actions new e create.
+
+Na action create, a lista DEVE ser instanciada através do usuário logado: @list = current_user.lists.build(list_params).
+
+Use Strong Parameters (crie o método privado list_params permitindo APENAS o :title).
+
+Se a lista não salvar (invalidez), renderize a view :new com o status :unprocessable_entity.
+
+Me forneça APENAS os seguintes códigos (comentando o caminho de cada um no topo):
+
+Atualização do config/routes.rb (adicionando :new e :create ao resources).
+
+O código atualizado do app/controllers/lists_controller.rb.
+
+O código da view app/views/lists/new.html.erb usando form_with(model: @list), classes do Tailwind, e um bloco para exibir os erros de validação (se houverem).

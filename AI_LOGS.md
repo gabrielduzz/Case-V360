@@ -230,3 +230,71 @@ RSpec.describe Item, type: :model do
     end
   end
 end
+
+Baseado nas nossas regras modulares na pasta .codex/rules/ (foco em TDD e Segurança), vamos iniciar a Fase Red para o ListsController.
+
+Preciso de um teste de requisição (Request Spec) para testar a segurança e o isolamento de dados na listagem das listas de tarefas.
+
+Cenários de teste para a rota GET /lists (ação index):
+
+Um usuário não autenticado deve ser redirecionado para a página de login (status 302).
+
+Um usuário autenticado pode acessar a rota (status 200).
+
+Segurança (Isolamento): Se o Usuário A tiver a 'Lista A' e o Usuário B tiver a 'Lista B', quando o Usuário A acessar o index, a resposta HTML deve conter a 'Lista A', mas NÃO deve conter a 'Lista B'.
+
+Me forneça APENAS o código do teste RSpec para o arquivo spec/requests/lists_spec.rb. Lembre-se de não escrever a implementação ou as rotas ainda. Quero ver o teste falhar na Fase Red."
+
+# spec/requests/lists_spec.rb
+require "rails_helper"
+
+RSpec.describe "Lists", type: :request do
+  describe "GET /lists" do
+    it "redirects unauthenticated users to the sign in page" do
+      get lists_path
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "allows an authenticated user to access the index" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      get lists_path
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "shows only the authenticated user's lists" do
+      user_a = User.create!(
+        email: "usera@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      user_b = User.create!(
+        email: "userb@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list_a = List.create!(title: "Lista A", user: user_a)
+      List.create!(title: "Lista B", user: user_b)
+
+      sign_in user_a
+
+      get lists_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(list_a.title)
+      expect(response.body).not_to include("Lista B")
+    end
+  end
+end
+

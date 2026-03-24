@@ -85,20 +85,7 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  primary: &primary_production
-    <<: *default
-    database: case_v360_production
-    username: case_v360
-    password: <%= ENV["CASE_V360_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: case_v360_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: case_v360_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: case_v360_production_cable
-    migrations_paths: db/cable_migrate
+  <<: *default
+  adapter: postgresql
+  encoding: unicode
+  url: <%= ENV['DATABASE_URL'] %>

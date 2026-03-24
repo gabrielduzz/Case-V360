@@ -220,3 +220,38 @@ A proposta é refletir como uma aplicação aparentemente simples pode ser const
 ```
 
 [![Class Diagram](https://img.plantuml.biz/plantuml/svg/hLDDYnH13Bqtz7-8SrAX5q7mC2pBBepAeZ2mx7XGP8XTcUvWVJHLQNNOzUJ1to4U_27znqnLBukZNXQzXRoNrCkhv3G9HXcThQjxqfCZ62oohwkU3K7BiRLKL-az-m4ZEh3iIVO3GOZIXxggAs6n12l6Jd44hNhgXGqQQYx8Oil1eoCl0UvVXcOLu2KdWLUFdpnwaCiLOTd3OfCeBW0JZ1h0LLq1F0Gsi0JsGftcZeyxyXHHo9oSPBnfPXOvPAl4995zTvFpRTmFIjqEcDB74Cq1eOsK-snHD6qq57QKWN4mVmC-_oer3r2asZp9dQJEPXrApGDlVoj_zcAk-oUTvqAkw6GDxgRJK6eZ3wAVftIXJrBK13TOKhBcteLW2JsyCRJ3qSeITcWJlPthipF_TQQo5TVNJHEkPjkNiEWnRHtw_QAkIke6BjCUmdNbWn14xdg1i2kMvnUVKzH5OJG11h81LlI14nqLIDTTfGC2Zf8TRN7wCNqFHzbV0xdVdtspZ5oylltKxhRDsUPoVN7--cpwEdrPboSsJcdZz2ro0A-jOGXwFTXIIXWXCx1qB4SLHec7ZvzgM0xt9m00)](https://editor.plantuml.com/uml/hLDDYnH13Bqtz7-8SrAX5q7mC2pBBepAeZ2mx7XGP8XTcUvWVJHLQNNOzUJ1to4U_27znqnLBukZNXQzXRoNrCkhv3G9HXcThQjxqfCZ62oohwkU3K7BiRLKL-az-m4ZEh3iIVO3GOZIXxggAs6n12l6Jd44hNhgXGqQQYx8Oil1eoCl0UvVXcOLu2KdWLUFdpnwaCiLOTd3OfCeBW0JZ1h0LLq1F0Gsi0JsGftcZeyxyXHHo9oSPBnfPXOvPAl4995zTvFpRTmFIjqEcDB74Cq1eOsK-snHD6qq57QKWN4mVmC-_oer3r2asZp9dQJEPXrApGDlVoj_zcAk-oUTvqAkw6GDxgRJK6eZ3wAVftIXJrBK13TOKhBcteLW2JsyCRJ3qSeITcWJlPthipF_TQQo5TVNJHEkPjkNiEWnRHtw_QAkIke6BjCUmdNbWn14xdg1i2kMvnUVKzH5OJG11h81LlI14nqLIDTTfGC2Zf8TRN7wCNqFHzbV0xdVdtspZ5oylltKxhRDsUPoVN7--cpwEdrPboSsJcdZz2ro0A-jOGXwFTXIIXWXCx1qB4SLHec7ZvzgM0xt9m00)
+
+Inspecting 44 files
+.......................C...........C........
+
+Offenses:
+
+config/initializers/devise.rb:27:26: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.
+  config.mailer_sender = 'please-change-me-at-config-initializers-devise@example.com'
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+config/initializers/devise.rb:39:11: C: [Corrected] Style/StringLiterals: Prefer double-quoted strings unless you need single quotes to avoid extra backslashes for escaping.
+  require 'devise/orm/active_record'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+config/initializers/devise.rb:61:34: C: [Corrected] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+  config.case_insensitive_keys = [:email]
+                                 ^
+config/initializers/devise.rb:66:34: C: [Corrected] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+  config.strip_whitespace_keys = [:email]
+                                 ^
+config/initializers/devise.rb:100:33: C: [Corrected] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+  config.skip_session_storage = [:http_auth]
+                                ^
+spec/factories/users.rb:3:1: C: [Corrected] Layout/EmptyLinesAroundBlockBody: Extra empty line detected at block body beginning.
+spec/factories/users.rb:3:1: C: [Corrected] Layout/TrailingWhitespace: Trailing whitespace detected.
+
+Brakeman v8.0.4
+Scanning /home/gabri/projetos/Case-V360
+» Generating report
+== Brakeman Report ==
+
+Application Path: /home/gabri/projetos/Case-V360
+Rails Version: 8.1.2
+Brakeman Version: 8.0.4
+Scan Date: 2026-03-24 14:40:25 -0300
+Duration: 0.455875454 seconds
+Checks Run: BasicAuth, BasicAuthTimingAttack, CSRFTokenForgeryCVE, ContentTag, CookieSerialization, CreateWith, CrossSiteScripting, DefaultRoutes, Deserialize, DetailedExceptions, DigestDoS, DynamicFinders, EOLRails, EOLRuby, EscapeFunction, Evaluation, Execute, FileAccess, FileDisclosure, FilterSkipping, ForgerySetting, HeaderDoS, I18nXSS, JRubyXML, JSONEncoding, JSONEntityEscape, JSONParsing, LinkTo, LinkToHref, MailTo, MassAssignment, MimeTypeDoS, ModelAttrAccessible, ModelAttributes, ModelSerialize, NestedAttributes, NestedAttributesBypass, NumberToCurrency, PageCachingCVE, Pathname, PermitAttributes, QuoteTableName, Ransack, Redirect, RegexDoS, Render, RenderDoS, RenderInline, RenderRCE, ResponseSplitting, RouteDoS, SQL, SQLCVEs, SSLVerify, SafeBufferManipulation, SanitizeConfigCve, SanitizeMethods, SelectTag, SelectVulnerability, Send, SendFile, SessionManipulation, SessionSettings, SimpleFormat, SingleQuotes, SkipBeforeFilter, SprocketsPathTraversal, StripTags, SymbolDoSCVE, TemplateInjection, TranslateBug, UnsafeReflection, UnsafeReflectionMethods, ValidationRegex, VerbConfusion, WeakRSAKey, WithoutProtection, XMLDoS, YAMLParsing

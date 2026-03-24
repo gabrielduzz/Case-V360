@@ -789,3 +789,112 @@ end
 ```
 
 A IA gerou o teste de IDOR usando raise_error(ActiveRecord::RecordNotFound). Porém, identifiquei que o Rails 8 mapeia essa exceção nativamente para um status 404 (Not Found) no ambiente de Request Specs. Refatorei o teste manualmente para validar a resposta HTTP (expect(response).to have_http_status(:not_found)), tornando o teste mais fiel ao comportamento real de produção.
+
+
+Preciso criar testes de requisição para o ItemsController, que será uma rota aninhada dentro de lists.
+
+Forneça APENAS o código do arquivo spec/requests/items_spec.rb cobrindo estes cenários:
+
+POST /lists/:list_id/items: Deve criar uma tarefa (Item) associada à lista e redirecionar de volta para a lista (status 302).
+
+PATCH /lists/:list_id/items/:id: Deve alternar (toggle) o status booleano completed da tarefa e redirecionar de volta para a lista.
+
+Segurança (IDOR): O usuário NÃO pode adicionar ou alterar um item se a lista não pertencer a ele (current_user). O controller deve lançar ActiveRecord::RecordNotFound (que o RSpec mapeia para o status not_found / 404). Lembre-se de validar o HTTP status 404 em vez de usar raise_error no teste!
+
+Me dê APENAS o código do RSpec. Quero a Fase Red.
+
+```ruby
+# spec/requests/items_spec.rb
+require "rails_helper"
+
+RSpec.describe "Items", type: :request do
+  describe "POST /lists/:list_id/items" do
+    it "creates an item associated with the list and redirects back to the list" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+      list = List.create!(title: "Work Tasks", user: user)
+
+      sign_in user
+
+      expect do
+        post list_items_path(list), params: { item: { description: "Finish report", completed: false } }
+      end.to change(Item, :count).by(1)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(list_path(list))
+
+      item = Item.last
+      expect(item.list).to eq(list)
+      expect(item.description).to eq("Finish report")
+      expect(item.completed).to eq(false)
+    end
+
+    it "returns not_found when the user tries to add an item to another user's list" do
+      owner = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+      hacker = User.create!(
+        email: "hacker@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+      foreign_list = List.create!(title: "Private List", user: owner)
+
+      sign_in hacker
+
+      expect do
+        post list_items_path(foreign_list), params: { item: { description: "Intrusion attempt", completed: false } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "PATCH /lists/:list_id/items/:id" do
+    it "toggles the item completed status and redirects back to the list" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+      list = List.create!(title: "Work Tasks", user: user)
+      item = Item.create!(description: "Finish report", completed: false, list: list)
+
+      sign_in user
+
+      patch list_item_path(list, item)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(list_path(list))
+      expect(item.reload.completed).to eq(true)
+    end
+
+    it "returns not_found when the user tries to alter an item from another user's list" do
+      owner = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+      hacker = User.create!(
+        email: "hacker@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+      foreign_list = List.create!(title: "Private List", user: owner)
+      foreign_item = Item.create!(description: "Top secret task", completed: false, list: foreign_list)
+
+      sign_in hacker
+
+      patch list_item_path(foreign_list, foreign_item)
+
+      expect(response).to have_http_status(:not_found)
+      expect(foreign_item.reload.completed).to eq(false)
+    end
+  end
+end
+```

@@ -1077,3 +1077,131 @@ Substitua o botão de 'Sair' por um botão de Call to Action gigante (laranja #F
 (Opcional, mas recomendado: Mover o botão de 'Sair' apenas para a Navbar que vamos/já arrumamos, limpando a Home).
 
 Me forneça apenas o código HTML com as classes Tailwind.
+
+Decidi implementar uma feature de Categorias para as tarefas (Item).
+
+Mantendo a disciplina do TDD e Extreme Programming, vamos começar pela Fase Red.
+
+Preciso que você atualize o nosso arquivo de testes spec/requests/items_spec.rb:
+
+No cenário de 'creates an item associated with the list', adicione o campo category: "Trabalho" aos parâmetros do POST.
+
+Adicione um expect para verificar se o Item.last.category é igual a 'Trabalho'.
+
+Crie um cenário novo (ou atualize o do PATCH) para garantir que o usuário consiga atualizar a categoria de um item existente.
+
+Me forneça APENAS o código do bloco describe "POST /lists/:list_id/items" e describe "PATCH /lists/:list_id/items/:id" atualizados. Quero rodar isso e ver o RSpec falhar por falta da coluna no banco
+
+```ruby
+describe "POST /lists/:list_id/items" do
+  it "creates an item associated with the list and redirects back to the list" do
+    user = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+    list = List.create!(title: "Work Tasks", user: user)
+
+    sign_in user
+
+    expect do
+      post list_items_path(list), params: { item: { description: "Finish report", category: "Trabalho", completed: false } }
+    end.to change(Item, :count).by(1)
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to(list_path(list))
+
+    item = Item.last
+    expect(item.list).to eq(list)
+    expect(item.description).to eq("Finish report")
+    expect(item.category).to eq("Trabalho")
+    expect(item.completed).to eq(false)
+  end
+
+  it "returns not_found when the user tries to add an item to another user's list" do
+    owner = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+    hacker = User.create!(
+      email: "hacker@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+    foreign_list = List.create!(title: "Private List", user: owner)
+
+    sign_in hacker
+
+    expect do
+      post list_items_path(foreign_list), params: { item: { description: "Intrusion attempt", category: "Trabalho", completed: false } }
+    end.not_to change(Item, :count)
+
+    expect(response).to have_http_status(:not_found)
+  end
+end
+
+describe "PATCH /lists/:list_id/items/:id" do
+  it "toggles the item completed status and updates the category, redirecting back to the list" do
+    user = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+    list = List.create!(title: "Work Tasks", user: user)
+    item = Item.create!(description: "Finish report", category: "Pessoal", completed: false, list: list)
+
+    sign_in user
+
+    patch list_item_path(list, item), params: { item: { category: "Trabalho" } }
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to(list_path(list))
+    expect(item.reload.completed).to eq(true)
+    expect(item.category).to eq("Trabalho")
+  end
+
+  it "returns not_found when the user tries to alter an item from another user's list" do
+    owner = User.create!(
+      email: "owner@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+    hacker = User.create!(
+      email: "hacker@example.com",
+      password: "SecurePass123!",
+      password_confirmation: "SecurePass123!"
+    )
+    foreign_list = List.create!(title: "Private List", user: owner)
+    foreign_item = Item.create!(description: "Top secret task", category: "Privado", completed: false, list: foreign_list)
+
+    sign_in hacker
+
+    patch list_item_path(foreign_list, foreign_item), params: { item: { category: "Invasao" } }
+
+    expect(response).to have_http_status(:not_found)
+    expect(foreign_item.reload.completed).to eq(false)
+    expect(foreign_item.category).to eq("Privado")
+  end
+end
+```
+
+O teste falhou por falta do atributo no banco. Acabei de rodar a migração AddCategoryToItems.
+
+Vamos para a Fase Green e atualização da UI:
+
+No app/controllers/items_controller.rb:
+
+Adicione :category à lista permitida nos item_params.
+
+Atualize a action update. Se o params[:item] estiver presente e contiver a chave :category, atualize o item com esses parâmetros (como o teste espera). Caso contrário, mantenha o comportamento original de apenas alternar o status completed: !@item.completed.
+
+No app/views/items/_form.html.erb:
+
+Adicione um novo campo (pode ser um text_field ou select simples) para a Categoria, mantendo o padrão de design Tailwind que já criamos.
+
+No app/views/items/_item.html.erb:
+
+Se o item.category estiver presente (.present?), renderize uma pequena 'badge' ou etiqueta ao lado da descrição da tarefa (ex: fundo roxo claro #783DBC, texto branco em tamanho pequeno text-xs, com px-2 py-1 rounded-full).
+
+Me forneça APENAS o código atualizado do ItemsController e das duas partials (_form.html.erb e _item.html.erb).

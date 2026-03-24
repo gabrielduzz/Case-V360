@@ -1,3 +1,4 @@
+<%# app/views/items/_form.html.erb %>
 <%= turbo_frame_tag "new_item_form" do %>
   <%= form_with(model: [list, item], class: "mt-6 space-y-4") do |form| %>
     <% if item.errors.any? %>
@@ -14,6 +15,13 @@
       <%= form.label :description, "Descricao", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
       <%= form.text_field :description,
                           placeholder: "Ex: Revisar proposta comercial",
+                          class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
+    </div>
+
+    <div>
+      <%= form.label :category, "Categoria", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.text_field :category,
+                          placeholder: "Ex: Trabalho, Estudos, Pessoal",
                           class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
     </div>
 

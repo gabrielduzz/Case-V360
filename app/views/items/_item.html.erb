@@ -1,3 +1,4 @@
+<%# app/views/items/_item.html.erb %>
 <div id="<%= dom_id(item) %>" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
   <div class="flex items-center gap-3">
     <%= button_to list_item_path(item.list, item),
@@ -7,9 +8,18 @@
     <% end %>
 
     <div>
-      <p class="text-base font-semibold <%= item.completed? ? 'text-slate-400 line-through' : 'text-slate-800' %>">
-        <%= item.description %>
-      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <p class="text-base font-semibold <%= item.completed? ? 'text-slate-400 line-through' : 'text-slate-800' %>">
+          <%= item.description %>
+        </p>
+
+        <% if item.category.present? %>
+          <span class="rounded-full bg-[#783DBC] px-2 py-1 text-xs font-semibold text-white">
+            <%= item.category %>
+          </span>
+        <% end %>
+      </div>
+
       <p class="mt-1 text-xs font-medium uppercase tracking-wide <%= item.completed? ? 'text-emerald-600' : 'text-amber-600' %>">
         <%= item.completed? ? "Concluida" : "Pendente" %>
       </p>

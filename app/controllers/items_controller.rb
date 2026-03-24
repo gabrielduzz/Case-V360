@@ -5,6 +5,7 @@ class ItemsController < ApplicationController
 
   def create
     @item = @list.items.build(item_params)
+
     respond_to do |format|
       if @item.save
         format.html { redirect_to list_path(@list) }
@@ -40,7 +41,12 @@ class ItemsController < ApplicationController
 
   def update
     @item = @list.items.find(params[:id])
-    @item.update(completed: !@item.completed)
+
+    if params[:item].present? && params[:item].key?(:category)
+      @item.update(item_params)
+    else
+      @item.update(completed: !@item.completed)
+    end
 
     respond_to do |format|
       format.html { redirect_to list_path(@list) }
@@ -73,6 +79,6 @@ class ItemsController < ApplicationController
   end
 
   def item_params
-    params.require(:item).permit(:description, :completed)
+    params.require(:item).permit(:description, :category, :completed)
   end
 end

@@ -217,9 +217,10 @@ bundle exec rspec spec/requests/lists_spec.rb
 Este projeto foi concebido não apenas como uma lista de tarefas, mas como uma demonstração prática de engenharia de software aplicada a produto: evolução incremental, foco em segurança, boa experiência de uso e qualidade sustentada por testes.
 
 A proposta é refletir como uma aplicação aparentemente simples pode ser construída com fundamentos sólidos, visão de negócio e responsabilidade técnica.
-```
+
 
 [![Class Diagram](https://img.plantuml.biz/plantuml/svg/hLDDYnH13Bqtz7-8SrAX5q7mC2pBBepAeZ2mx7XGP8XTcUvWVJHLQNNOzUJ1to4U_27znqnLBukZNXQzXRoNrCkhv3G9HXcThQjxqfCZ62oohwkU3K7BiRLKL-az-m4ZEh3iIVO3GOZIXxggAs6n12l6Jd44hNhgXGqQQYx8Oil1eoCl0UvVXcOLu2KdWLUFdpnwaCiLOTd3OfCeBW0JZ1h0LLq1F0Gsi0JsGftcZeyxyXHHo9oSPBnfPXOvPAl4995zTvFpRTmFIjqEcDB74Cq1eOsK-snHD6qq57QKWN4mVmC-_oer3r2asZp9dQJEPXrApGDlVoj_zcAk-oUTvqAkw6GDxgRJK6eZ3wAVftIXJrBK13TOKhBcteLW2JsyCRJ3qSeITcWJlPthipF_TQQo5TVNJHEkPjkNiEWnRHtw_QAkIke6BjCUmdNbWn14xdg1i2kMvnUVKzH5OJG11h81LlI14nqLIDTTfGC2Zf8TRN7wCNqFHzbV0xdVdtspZ5oylltKxhRDsUPoVN7--cpwEdrPboSsJcdZz2ro0A-jOGXwFTXIIXWXCx1qB4SLHec7ZvzgM0xt9m00)]
+
 Inspecting 44 files
 .......................C...........C........
 

@@ -8,7 +8,9 @@ class List < ApplicationRecord
   validates :title, presence: true
 
   def to_csv
-    CSV.generate(headers: true) do |csv|
+    bom = "\xEF\xBB\xBF"
+
+    csv_data = CSV.generate(col_sep: ";") do |csv|
       csv << [ "ID", "Descrição", "Categoria", "Concluída?", "Criada em" ]
 
       items.find_each do |item|
@@ -17,9 +19,11 @@ class List < ApplicationRecord
           item.description,
           item.category,
           item.completed ? "Sim" : "Não",
-          item.created_at
+          item.created_at.strftime("%d/%m/%Y %H:%M")
         ]
       end
     end
+
+    bom + csv_data
   end
 end

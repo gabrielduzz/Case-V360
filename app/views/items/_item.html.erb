@@ -1,0 +1,23 @@
+<div id="<%= dom_id(item) %>" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="flex items-center gap-3">
+    <%= button_to list_item_path(item.list, item),
+                  method: :patch,
+                  class: "inline-flex h-10 w-10 items-center justify-center rounded-full border transition #{item.completed? ? 'border-[#FF5C13] bg-[#FF5C13] text-white hover:bg-[#e65311]' : 'border-[#783DBC]/30 bg-[#f8f3fc] text-[#391B54] hover:border-[#783DBC]'}" do %>
+      <span class="text-sm font-bold"><%= item.completed? ? "OK" : "?" %></span>
+    <% end %>
+
+    <div>
+      <p class="text-base font-semibold <%= item.completed? ? 'text-slate-400 line-through' : 'text-slate-800' %>">
+        <%= item.description %>
+      </p>
+      <p class="mt-1 text-xs font-medium uppercase tracking-wide <%= item.completed? ? 'text-emerald-600' : 'text-amber-600' %>">
+        <%= item.completed? ? "Concluida" : "Pendente" %>
+      </p>
+    </div>
+  </div>
+
+  <%= button_to "Excluir",
+                list_item_path(item.list, item),
+                method: :delete,
+                class: "inline-flex items-center rounded-xl bg-[#FF5C13] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#e65311]" %>
+</div>

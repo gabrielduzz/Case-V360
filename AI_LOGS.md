@@ -898,3 +898,182 @@ RSpec.describe "Items", type: :request do
   end
 end
 ```
+
+Os testes falharam com sucesso na Fase Red. Faltam as rotas aninhadas e o controller.
+
+Vamos para a Fase Green. Gere o código necessário para fazer os 4 testes passarem.
+
+Requisitos rigorosos:
+
+Atualize o config/routes.rb para aninhar resources :items, only: %i[create update destroy] dentro de resources :lists.
+
+Crie o app/controllers/items_controller.rb.
+
+No ItemsController, use um before_action :set_list que busque a lista OBRIGATORIAMENTE via current_user.lists.find(params[:list_id]) (isso garante a proteção IDOR).
+
+Na action create, construa o item através da lista (@list.items.build(item_params)) e redirecione de volta para list_path(@list).
+
+Na action update, encontre o item (@list.items.find(params[:id])), alterne o status booleano (ex: @item.update(completed: !@item.completed)) e redirecione de volta para a lista.
+
+Me forneça APENAS:
+
+O código atualizado do config/routes.rb.
+
+O código completo do app/controllers/items_controller.rb.
+
+```ruby
+# config/routes.rb
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  devise_for :users
+
+  root "home#index"
+
+  resources :lists do
+    resources :items, only: %i[create update destroy]
+  end
+end
+```
+
+```ruby
+# app/controllers/items_controller.rb
+class ItemsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_list
+
+  def create
+    @item = @list.items.build(item_params)
+    @item.save
+
+    redirect_to list_path(@list)
+  end
+
+  def update
+    @item = @list.items.find(params[:id])
+    @item.update(completed: !@item.completed)
+
+    redirect_to list_path(@list)
+  end
+
+  def destroy
+    @item = @list.items.find(params[:id])
+    @item.destroy
+
+    redirect_to list_path(@list)
+  end
+
+  private
+
+  def set_list
+    @list = current_user.lists.find(params[:list_id])
+  end
+
+  def item_params
+    params.require(:item).permit(:description, :completed)
+  end
+end
+```
+
+Baseado nas nossas regras (.codex/prompts/), especialmente o novo arquivo ui_ux.md, vamos atacar o front-end.
+
+Precisamos criar a página de detalhes da lista, onde o usuário verá as tarefas e poderá adicionar novas SEM recarregar a página.
+
+Passo 1: Adicione a action show no ListsController (usando o set_list para garantir proteção IDOR contra acessos indevidos).
+Passo 2: Crie a view app/views/lists/show.html.erb. Ela deve ter:
+
+Um design moderno usando as cores da V360 em classes Tailwind (ex: Header em #391B54, botões em #FF5C13).
+
+Uma listagem dos @list.items dentro de uma div com id "items".
+
+Um formulário (usando form_with) no topo ou rodapé para adicionar um novo Item.
+Passo 3: Crie uma partial app/views/items/_item.html.erb que renderiza uma única tarefa, com um checkbox ou botão para alternar o status (completed) e um botão de excluir.
+Passo 4: Atualize a action create do ItemsController para responder a formatos Turbo Stream, inserindo a nova parcial de item na div "items" em caso de sucesso.
+
+Forneça os códigos da view show, da partial _item, e as atualizações necessárias nos Controllers.
+
+"O meu arquivo app/views/layouts/application.html.erb está quebrado (está carregando :app em vez de "application" ou "tailwind" no stylesheet_link_tag, deixando a página sem CSS).
+
+Baseado nas nossas regras de UI/UX (.codex/prompts/ui_ux.md), vamos consertar isso e criar o Layout Global.
+
+Reescreva o arquivo app/views/layouts/application.html.erb completo com os seguintes requisitos:
+
+No <head>, use a tag correta para o CSS do Rails 8 com Tailwind (geralmente <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %> e/ou "tailwind").
+
+No <body>, adicione uma Navbar no topo (<header>). O fundo deve usar o roxo principal da V360 (bg-[#391B54]).
+
+Na Navbar, se o usuário estiver logado (user_signed_in?), mostre:
+
+Um link para 'Minhas Listas' (lists_path) com hover na cor #783DBC.
+
+O e-mail do current_user em texto claro.
+
+Um botão 'Sair' apontando para destroy_user_session_path usando data: { turbo_method: :delete }. Use o laranja da V360 (#FF5C13) para esse botão.
+
+Se não estiver logado, mostre links para Login (new_user_session_path) e Registro (new_user_registration_path).
+
+Envolva as mensagens de flash e o <%= yield %> em uma <main class="container mx-auto px-4 py-8">.
+
+Forneça APENAS o código completo.
+
+Acabei de rodar rails generate devise:views. Preciso transformar as telas de autenticação em um produto profissional, aplicando nossas regras de UI/UX (ui_ux.md).
+
+Reescreva o código de dois arquivos usando Tailwind CSS:
+
+app/views/devise/sessions/new.html.erb (Login)
+
+app/views/devise/registrations/new.html.erb (Cadastro)
+
+Requisitos de Design para ambos:
+
+O formulário deve ficar centralizado na tela, dentro de um 'Card' branco (bg-white, shadow-xl, rounded-2xl, p-8, max-w-md, w-full).
+
+O fundo da página (que vem do layout) já cuida do espaçamento, então foque no Card.
+
+O título deve ser a cor roxa primária (text-[#391B54], font-bold, text-2xl, centralizado).
+
+Os inputs de texto/email/senha devem ser modernos (bordas arredondadas, foco no roxo secundário focus:border-[#783DBC], focus:ring-[#783DBC]).
+
+O botão principal de 'Entrar' ou 'Cadastrar' deve usar o laranja destaque (bg-[#FF5C13], hover:bg-[#e65311], text-white, w-full, rounded-lg, py-3, font-semibold).
+
+Os links auxiliares ('Esqueceu a senha?', 'Criar conta') devem ficar sutis, usando texto cinza com hover no roxo secundário (hover:text-[#783DBC]).
+
+Forneça apenas o código completo desses dois arquivos.
+
+A Navbar que você gerou não está responsiva (quebra no celular) e o botão 'Sair' usando link_to com turbo_method: :delete está gerando erro de rota no Devise.
+
+Refatore o arquivo app/views/layouts/application.html.erb inteiro:
+
+Responsividade: Crie uma Navbar moderna com o logotipo/nome na esquerda e os links na direita. Em telas pequenas (< md), oculte os links e mostre um ícone de menu hambúrguer (pode usar Alpine.js se estiver configurado, ou apenas as classes de layout flexíveis do Tailwind para garantir que não quebre a tela).
+
+Design V360: Reforce as cores oficiais. Fundo do header em #391B54. Botões de ação primária em laranja #FF5C13.
+
+Correção Crítica (Botão Sair): Substitua o link_to de logout por um <%= button_to "Sair", destroy_user_session_path, method: :delete, class: "..." %>. O button_to é obrigatório para evitar falhas do Turbo.
+
+Me forneça apenas o código atualizado do application.html.erb.
+
+Aplicação construída baseada nos princípios de segurança da OWASP Top 10 e compliance com ISO 27001 (Isolamento de Dados/IDOR prevenido, criptografia de senhas via Devise, e sanitização de parâmetros).
+
+Baseado nas nossas regras de design vamos transformar essa view em uma Landing Page profissional.
+
+Reescreva o arquivo app/views/home/index.html.erb completo com as seguintes regras:
+
+Se o usuário NÃO estiver logado (!user_signed_in?):
+
+Crie uma seção 'Hero' (fundo roxo #391B54, texto branco).
+
+Adicione um título chamativo de impacto (ex: 'Domine sua rotina com a V360 To-Do') e um subtítulo.
+
+Coloque dois botões grandes centralizados: 'Começar Agora' (laranja #FF5C13 apontando para o registro) e 'Já tenho uma conta' (transparente com borda, apontando para o login).
+
+Se o usuário ESTIVER logado (user_signed_in?):
+
+Mantenha um visual limpo e centralizado.
+
+Dê as boas-vindas pelo e-mail (current_user.email).
+
+Substitua o botão de 'Sair' por um botão de Call to Action gigante (laranja #FF5C13): 'Acessar Meu Dashboard', que redireciona para o lists_path.
+
+(Opcional, mas recomendado: Mover o botão de 'Sair' apenas para a Navbar que vamos/já arrumamos, limpando a Home).
+
+Me forneça apenas o código HTML com as classes Tailwind.

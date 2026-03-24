@@ -1,10 +1,15 @@
 # app/controllers/lists_controller.rb
 class ListsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_list, only: %i[edit update destroy]
+  before_action :set_list, only: %i[show edit update destroy]
 
   def index
     @lists = current_user.lists
+  end
+
+  def show
+    @item = @list.items.build
+    @items = @list.items.order(created_at: :desc)
   end
 
   def new

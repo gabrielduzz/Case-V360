@@ -3,33 +3,110 @@
   <head>
     <title><%= content_for(:title) || "Case V360" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Case V360">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <div class="max-w-3xl mx-auto mt-4 px-6">
-      <% flash.each do |name, message| %>
-        <div class="p-4 mb-4 rounded-lg text-sm font-medium <%= name == 'notice' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+  <body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-[#fff4ed] text-slate-900">
+    <header class="bg-[#391B54] text-white shadow-lg">
+      <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-3">
+          <%= link_to root_path, class: "flex items-center gap-3" do %>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5C13] text-sm font-bold text-white shadow-md">
+              V360
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-base font-bold tracking-wide text-white">V360 To-Do</p>
+              <p class="truncate text-xs text-white/70">Organize seu dia com clareza</p>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="hidden items-center gap-3 md:flex">
+          <% if user_signed_in? %>
+            <%= link_to "Minhas Listas",
+                        lists_path,
+                        class: "rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:bg-[#783DBC]" %>
+
+            <span class="max-w-xs truncate text-sm text-white/80"><%= current_user.email %></span>
+
+            <%= button_to "Sair",
+                          destroy_user_session_path,
+                          method: :delete,
+                          class: "rounded-lg bg-[#FF5C13] px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-[#e65311]" %>
+          <% else %>
+            <%= link_to "Login",
+                        new_user_session_path,
+                        class: "rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:bg-[#783DBC]" %>
+
+            <%= link_to "Registrar",
+                        new_user_registration_path,
+                        class: "rounded-lg bg-[#FF5C13] px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-[#e65311]" %>
+          <% end %>
+        </div>
+
+        <div class="flex md:hidden">
+          <button type="button"
+                  class="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/10 p-2 text-white">
+            <span class="sr-only">Abrir menu</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <div class="border-t border-white/10 px-4 pb-4 md:hidden sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-3 pt-4">
+          <% if user_signed_in? %>
+            <span class="truncate text-sm text-white/80"><%= current_user.email %></span>
+
+            <%= link_to "Minhas Listas",
+                        lists_path,
+                        class: "rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-[#783DBC]" %>
+
+            <%= button_to "Sair",
+                          destroy_user_session_path,
+                          method: :delete,
+                          class: "w-full rounded-lg bg-[#FF5C13] px-4 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#e65311]" %>
+          <% else %>
+            <%= link_to "Login",
+                        new_user_session_path,
+                        class: "rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-[#783DBC]" %>
+
+            <%= link_to "Registro",
+                        new_user_registration_path,
+                        class: "rounded-lg bg-[#FF5C13] px-4 py-3 text-center text-sm font-semibold text-white shadow-md transition hover:bg-[#e65311]" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+      <% flash.each do |type, message| %>
+        <% alert_classes =
+          case type.to_sym
+          when :notice
+            "border-emerald-200 bg-emerald-50 text-emerald-800"
+          when :alert
+            "border-red-200 bg-red-50 text-red-800"
+          else
+            "border-slate-200 bg-white text-slate-800"
+          end
+        %>
+
+        <div class="mb-4 rounded-xl border px-4 py-3 shadow-sm <%= alert_classes %>">
           <%= message %>
         </div>
       <% end %>
-    </div>
-    <%= yield %>
+
+      <%= yield %>
+    </main>
   </body>
 </html>

@@ -5,23 +5,65 @@ class ItemsController < ApplicationController
 
   def create
     @item = @list.items.build(item_params)
-    @item.save
-
-    redirect_to list_path(@list)
+    respond_to do |format|
+      if @item.save
+        format.html { redirect_to list_path(@list) }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.prepend(
+              "items",
+              partial: "items/item",
+              locals: { item: @item }
+            ),
+            turbo_stream.replace(
+              "new_item_form",
+              partial: "items/form",
+              locals: { list: @list, item: @list.items.build }
+            )
+          ]
+        end
+      else
+        format.html do
+          @items = @list.items.order(created_at: :desc)
+          render "lists/show", status: :unprocessable_entity
+        end
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "new_item_form",
+            partial: "items/form",
+            locals: { list: @list, item: @item }
+          ), status: :unprocessable_entity
+        end
+      end
+    end
   end
 
   def update
     @item = @list.items.find(params[:id])
     @item.update(completed: !@item.completed)
 
-    redirect_to list_path(@list)
+    respond_to do |format|
+      format.html { redirect_to list_path(@list) }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          ActionView::RecordIdentifier.dom_id(@item),
+          partial: "items/item",
+          locals: { item: @item }
+        )
+      end
+    end
   end
 
   def destroy
     @item = @list.items.find(params[:id])
     @item.destroy
 
-    redirect_to list_path(@list)
+    respond_to do |format|
+      format.html { redirect_to list_path(@list) }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.remove(ActionView::RecordIdentifier.dom_id(@item))
+      end
+    end
   end
 
   private

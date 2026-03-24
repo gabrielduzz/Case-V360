@@ -1205,3 +1205,181 @@ No app/views/items/_item.html.erb:
 Se o item.category estiver presente (.present?), renderize uma pequena 'badge' ou etiqueta ao lado da descrição da tarefa (ex: fundo roxo claro #783DBC, texto branco em tamanho pequeno text-xs, com px-2 py-1 rounded-full).
 
 Me forneça APENAS o código atualizado do ItemsController e das duas partials (_form.html.erb e _item.html.erb).
+
+
+```ruby
+# app/controllers/items_controller.rb
+class ItemsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_list
+
+  def create
+    @item = @list.items.build(item_params)
+
+    respond_to do |format|
+      if @item.save
+        format.html { redirect_to list_path(@list) }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.prepend(
+              "items",
+              partial: "items/item",
+              locals: { item: @item }
+            ),
+            turbo_stream.replace(
+              "new_item_form",
+              partial: "items/form",
+              locals: { list: @list, item: @list.items.build }
+            )
+          ]
+        end
+      else
+        format.html do
+          @items = @list.items.order(created_at: :desc)
+          render "lists/show", status: :unprocessable_entity
+        end
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "new_item_form",
+            partial: "items/form",
+            locals: { list: @list, item: @item }
+          ), status: :unprocessable_entity
+        end
+      end
+    end
+  end
+
+  def update
+    @item = @list.items.find(params[:id])
+
+    if params[:item].present? && params[:item].key?(:category)
+      @item.update(item_params)
+    else
+      @item.update(completed: !@item.completed)
+    end
+
+    respond_to do |format|
+      format.html { redirect_to list_path(@list) }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          ActionView::RecordIdentifier.dom_id(@item),
+          partial: "items/item",
+          locals: { item: @item }
+        )
+      end
+    end
+  end
+
+  def destroy
+    @item = @list.items.find(params[:id])
+    @item.destroy
+
+    respond_to do |format|
+      format.html { redirect_to list_path(@list) }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.remove(ActionView::RecordIdentifier.dom_id(@item))
+      end
+    end
+  end
+
+  private
+
+  def set_list
+    @list = current_user.lists.find(params[:list_id])
+  end
+
+  def item_params
+    params.require(:item).permit(:description, :category, :completed)
+  end
+end
+```
+
+```erb
+<%# app/views/items/_form.html.erb %>
+<%= turbo_frame_tag "new_item_form" do %>
+  <%= form_with(model: [list, item], class: "mt-6 space-y-4") do |form| %>
+    <% if item.errors.any? %>
+      <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <ul class="space-y-1">
+          <% item.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= form.label :description, "Descricao", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.text_field :description,
+                          placeholder: "Ex: Revisar proposta comercial",
+                          class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
+    </div>
+
+    <div>
+      <%= form.label :category, "Categoria", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.text_field :category,
+                          placeholder: "Ex: Trabalho, Estudos, Pessoal",
+                          class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
+    </div>
+
+    <%= form.submit "Adicionar tarefa",
+                    class: "inline-flex w-full items-center justify-center rounded-2xl bg-[#FF5C13] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#e65311]" %>
+  <% end %>
+<% end %>
+```
+
+```erb
+<%# app/views/items/_item.html.erb %>
+<div id="<%= dom_id(item) %>" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="flex items-center gap-3">
+    <%= button_to list_item_path(item.list, item),
+                  method: :patch,
+                  class: "inline-flex h-10 w-10 items-center justify-center rounded-full border transition #{item.completed? ? 'border-[#FF5C13] bg-[#FF5C13] text-white hover:bg-[#e65311]' : 'border-[#783DBC]/30 bg-[#f8f3fc] text-[#391B54] hover:border-[#783DBC]'}" do %>
+      <span class="text-sm font-bold"><%= item.completed? ? "OK" : "?" %></span>
+    <% end %>
+
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <p class="text-base font-semibold <%= item.completed? ? 'text-slate-400 line-through' : 'text-slate-800' %>">
+          <%= item.description %>
+        </p>
+
+        <% if item.category.present? %>
+          <span class="rounded-full bg-[#783DBC] px-2 py-1 text-xs font-semibold text-white">
+            <%= item.category %>
+          </span>
+        <% end %>
+      </div>
+
+      <p class="mt-1 text-xs font-medium uppercase tracking-wide <%= item.completed? ? 'text-emerald-600' : 'text-amber-600' %>">
+        <%= item.completed? ? "Concluida" : "Pendente" %>
+      </p>
+    </div>
+  </div>
+
+  <%= button_to "Excluir",
+                list_item_path(item.list, item),
+                method: :delete,
+                class: "inline-flex items-center rounded-xl bg-[#FF5C13] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#e65311]" %>
+</div>
+```
+
+A feature de Categorias está funcionando e testada perfeitamente.
+
+Agora, vamos implementar a funcionalidade de Exportação para CSV das tarefas de uma lista.
+
+Me forneça os seguintes códigos atualizados:
+
+Model (app/models/list.rb): >    - Adicione require 'csv' no topo do arquivo (ou dentro do método).
+
+Crie um método de instância to_csv. Ele deve gerar um CSV com os cabeçalhos ['ID', 'Descrição', 'Categoria', 'Concluída?', 'Criada em'] e iterar sobre os items da lista para preencher as linhas.
+
+Controller (app/controllers/lists_controller.rb): >    - Na action show, use um bloco respond_to para lidar com format.html (comportamento padrão) e format.csv.
+
+No format.csv, use send_data @list.to_csv, filename: "lista-#{@list.id}-#{Date.today}.csv".
+
+View (app/views/lists/show.html.erb): >    - No cabeçalho da página (onde fica o título da lista), adicione um botão elegante 'Exportar CSV' alinhado à direita. Use link_to "Exportar CSV", list_path(@list, format: :csv) com classes do Tailwind (fundo branco, borda no laranja #FF5C13, texto no laranja #FF5C13, hover com fundo laranja e texto branco).
+
+Teste (spec/requests/lists_spec.rb): >    - Adicione um bloco it dentro do describe "GET /lists/:id" (ou crie esse describe se não existir) para testar se um usuário autenticado consegue baixar o CSV (get list_path(list, format: :csv)). O teste deve esperar status 200 e verificar se response.body inclui a descrição de uma tarefa que pertence à lista.
+
+Me forneça apenas o código desses 4 arquivos.

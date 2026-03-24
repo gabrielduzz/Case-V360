@@ -1,19 +1,26 @@
+<%# app/views/lists/show.html.erb %>
 <div class="min-h-screen bg-gradient-to-br from-[#f6f1fb] via-white to-[#fff4ed]">
   <div class="mx-auto max-w-5xl px-6 py-10">
     <div class="overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
       <div class="bg-[#391B54] px-8 py-8 text-white">
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#DDD639]">V360 To-Do</p>
             <h1 class="mt-2 text-3xl font-bold"><%= @list.title %></h1>
             <p class="mt-2 text-sm text-white/80">
-              Gerencie suas tarefas sem recarregar a página.
+              Gerencie suas tarefas sem recarregar a pagina.
             </p>
           </div>
 
-          <%= link_to "Voltar para listas",
-                      lists_path,
-                      class: "inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20" %>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <%= link_to "Exportar CSV",
+                        list_path(@list, format: :csv),
+                        class: "inline-flex items-center justify-center rounded-xl border border-[#FF5C13] bg-white px-4 py-2 text-sm font-semibold text-[#FF5C13] transition hover:bg-[#FF5C13] hover:text-white" %>
+
+            <%= link_to "Voltar para listas",
+                        lists_path,
+                        class: "inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20" %>
+          </div>
         </div>
       </div>
 
@@ -32,7 +39,7 @@
             <% else %>
               <div class="rounded-2xl border border-dashed border-[#783DBC]/30 bg-[#f8f3fc] px-6 py-10 text-center">
                 <p class="text-sm font-medium text-[#391B54]">Nenhuma tarefa cadastrada ainda.</p>
-                <p class="mt-2 text-sm text-slate-500">Adicione a primeira tarefa usando o formulário ao lado.</p>
+                <p class="mt-2 text-sm text-slate-500">Adicione a primeira tarefa usando o formulario ao lado.</p>
               </div>
             <% end %>
           </div>
@@ -41,7 +48,7 @@
         <section>
           <div class="rounded-3xl bg-[#fff7f3] p-6 shadow-md ring-1 ring-[#FF5C13]/10">
             <h2 class="text-xl font-semibold text-[#391B54]">Nova tarefa</h2>
-            <p class="mt-2 text-sm text-slate-600">Crie itens de forma rápida e acompanhe o progresso em tempo real.</p>
+            <p class="mt-2 text-sm text-slate-600">Crie itens de forma rapida e acompanhe o progresso em tempo real.</p>
 
             <%= render "items/form", list: @list, item: @item %>
           </div>

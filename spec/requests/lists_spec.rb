@@ -1,3 +1,4 @@
+# spec/requests/lists_spec.rb
 require "rails_helper"
 
 RSpec.describe "Lists", type: :request do
@@ -46,6 +47,26 @@ RSpec.describe "Lists", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(list_a.title)
       expect(response.body).not_to include("Lista B")
+    end
+  end
+
+  describe "GET /lists/:id" do
+    it "allows an authenticated user to download the list items as CSV" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista CSV", user: user)
+      Item.create!(description: "Tarefa exportada", category: "Trabalho", completed: false, list: list)
+
+      sign_in user
+
+      get list_path(list, format: :csv)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Tarefa exportada")
     end
   end
 
@@ -120,7 +141,7 @@ RSpec.describe "Lists", type: :request do
       expect(response.body).to include("Lista do Dono")
     end
 
-    it "returns a 404 Not Found when a different user tries to access edit" do
+   it "returns not found when a different user tries to access edit" do
       owner = User.create!(email: "owner@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
       hacker = User.create!(email: "hacker@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
       list = List.create!(title: "Lista Privada", user: owner)
@@ -151,7 +172,7 @@ RSpec.describe "Lists", type: :request do
       expect(list.reload.title).to eq("Titulo Atualizado")
     end
 
-    it "returns a 404 Not Found when a different user tries to update the list" do
+    it "returns not found when a different user tries to update the list" do
       owner = User.create!(email: "owner@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
       hacker = User.create!(email: "hacker@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
       list = List.create!(title: "Lista Privada", user: owner)
@@ -183,7 +204,7 @@ RSpec.describe "Lists", type: :request do
       expect(response).to redirect_to(lists_path)
     end
 
-    it "returns a 404 Not Found when a different user tries to destroy the list" do
+    it "returns not found when a different user tries to destroy the list" do
       owner = User.create!(email: "owner@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
       hacker = User.create!(email: "hacker@example.com", password: "SecurePass123!", password_confirmation: "SecurePass123!")
       list = List.create!(title: "Lista Privada", user: owner)

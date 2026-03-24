@@ -10,6 +10,15 @@ class ListsController < ApplicationController
   def show
     @item = @list.items.build
     @items = @list.items.order(created_at: :desc)
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        send_data @list.to_csv,
+                  filename: "lista-#{@list.id}-#{Date.today}.csv",
+                  type: "text/csv"
+      end
+    end
   end
 
   def new

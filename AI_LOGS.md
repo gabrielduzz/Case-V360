@@ -1383,3 +1383,432 @@ View (app/views/lists/show.html.erb): >    - No cabeçalho da página (onde fica
 Teste (spec/requests/lists_spec.rb): >    - Adicione um bloco it dentro do describe "GET /lists/:id" (ou crie esse describe se não existir) para testar se um usuário autenticado consegue baixar o CSV (get list_path(list, format: :csv)). O teste deve esperar status 200 e verificar se response.body inclui a descrição de uma tarefa que pertence à lista.
 
 Me forneça apenas o código desses 4 arquivos.
+
+```ruby
+# app/models/list.rb
+require "csv"
+
+class List < ApplicationRecord
+  belongs_to :user
+
+  has_many :items, dependent: :destroy
+
+  validates :title, presence: true
+
+  def to_csv
+    CSV.generate(headers: true) do |csv|
+      csv << ["ID", "Descrição", "Categoria", "Concluída?", "Criada em"]
+
+      items.find_each do |item|
+        csv << [
+          item.id,
+          item.description,
+          item.category,
+          item.completed ? "Sim" : "Não",
+          item.created_at
+        ]
+      end
+    end
+  end
+end
+```
+
+```ruby
+# app/controllers/lists_controller.rb
+class ListsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_list, only: %i[show edit update destroy]
+
+  def index
+    @lists = current_user.lists
+  end
+
+  def show
+    @item = @list.items.build
+    @items = @list.items.order(created_at: :desc)
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        send_data @list.to_csv,
+                  filename: "lista-#{@list.id}-#{Date.today}.csv",
+                  type: "text/csv"
+      end
+    end
+  end
+
+  def new
+    @list = current_user.lists.build
+  end
+
+  def create
+    @list = current_user.lists.build(list_params)
+
+    if @list.save
+      redirect_to lists_path
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit; end
+
+  def update
+    if @list.update(list_params)
+      redirect_to lists_path
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @list.destroy
+    redirect_to lists_path
+  end
+
+  private
+
+  def set_list
+    @list = current_user.lists.find(params[:id])
+  end
+
+  def list_params
+    params.require(:list).permit(:title)
+  end
+end
+```
+
+```erb
+<%# app/views/lists/show.html.erb %>
+<div class="min-h-screen bg-gradient-to-br from-[#f6f1fb] via-white to-[#fff4ed]">
+  <div class="mx-auto max-w-5xl px-6 py-10">
+    <div class="overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
+      <div class="bg-[#391B54] px-8 py-8 text-white">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#DDD639]">V360 To-Do</p>
+            <h1 class="mt-2 text-3xl font-bold"><%= @list.title %></h1>
+            <p class="mt-2 text-sm text-white/80">
+              Gerencie suas tarefas sem recarregar a pagina.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <%= link_to "Exportar CSV",
+                        list_path(@list, format: :csv),
+                        class: "inline-flex items-center justify-center rounded-xl border border-[#FF5C13] bg-white px-4 py-2 text-sm font-semibold text-[#FF5C13] transition hover:bg-[#FF5C13] hover:text-white" %>
+
+            <%= link_to "Voltar para listas",
+                        lists_path,
+                        class: "inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-8 bg-white px-8 py-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <section>
+          <div class="mb-5 flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-[#391B54]">Tarefas</h2>
+            <span class="rounded-full bg-[#391B54]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#391B54]">
+              <%= pluralize(@items.count, "item") %>
+            </span>
+          </div>
+
+          <div id="items" class="space-y-4">
+            <% if @items.any? %>
+              <%= render @items %>
+            <% else %>
+              <div class="rounded-2xl border border-dashed border-[#783DBC]/30 bg-[#f8f3fc] px-6 py-10 text-center">
+                <p class="text-sm font-medium text-[#391B54]">Nenhuma tarefa cadastrada ainda.</p>
+                <p class="mt-2 text-sm text-slate-500">Adicione a primeira tarefa usando o formulario ao lado.</p>
+              </div>
+            <% end %>
+          </div>
+        </section>
+
+        <section>
+          <div class="rounded-3xl bg-[#fff7f3] p-6 shadow-md ring-1 ring-[#FF5C13]/10">
+            <h2 class="text-xl font-semibold text-[#391B54]">Nova tarefa</h2>
+            <p class="mt-2 text-sm text-slate-600">Crie itens de forma rapida e acompanhe o progresso em tempo real.</p>
+
+            <%= render "items/form", list: @list, item: @item %>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```ruby
+# spec/requests/lists_spec.rb
+require "rails_helper"
+
+RSpec.describe "Lists", type: :request do
+  describe "GET /lists" do
+    it "redirects unauthenticated users to the sign in page" do
+      get lists_path
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "allows an authenticated user to access the index" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      get lists_path
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "shows only the authenticated user's lists" do
+      user_a = User.create!(
+        email: "usera@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      user_b = User.create!(
+        email: "userb@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list_a = List.create!(title: "Lista A", user: user_a)
+      List.create!(title: "Lista B", user: user_b)
+
+      sign_in user_a
+
+      get lists_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(list_a.title)
+      expect(response.body).not_to include("Lista B")
+    end
+  end
+
+  describe "GET /lists/:id" do
+    it "allows an authenticated user to download the list items as CSV" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista CSV", user: user)
+      Item.create!(description: "Tarefa exportada", category: "Trabalho", completed: false, list: list)
+
+      sign_in user
+
+      get list_path(list, format: :csv)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Tarefa exportada")
+    end
+  end
+
+  describe "GET /lists/new" do
+    it "renders the new list form for authenticated users" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      get new_list_path
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe "POST /lists" do
+    it "creates a list associated with the current_user and redirects to index with valid params" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      expect do
+        post lists_path, params: { list: { title: "Nova Lista" } }
+      end.to change(List, :count).by(1)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(lists_path)
+      expect(List.last.user).to eq(user)
+      expect(List.last.title).to eq("Nova Lista")
+    end
+
+    it "does not create a list and re-renders the form with status unprocessable_entity for invalid params" do
+      user = User.create!(
+        email: "user@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      sign_in user
+
+      expect do
+        post lists_path, params: { list: { title: "" } }
+      end.not_to change(List, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe "GET /lists/:id/edit" do
+    it "allows the owner to access the edit page" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista do Dono", user: user)
+
+      sign_in user
+
+      get edit_list_path(list)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Lista do Dono")
+    end
+
+    it "raises ActiveRecord::RecordNotFound when a different user tries to access edit" do
+      owner = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      hacker = User.create!(
+        email: "hacker@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista Privada", user: owner)
+
+      sign_in hacker
+
+      expect do
+        get edit_list_path(list)
+      end.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
+  describe "PATCH /lists/:id" do
+    it "allows the owner to update the list" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Titulo Antigo", user: user)
+
+      sign_in user
+
+      patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(lists_path)
+      expect(list.reload.title).to eq("Titulo Atualizado")
+    end
+
+    it "raises ActiveRecord::RecordNotFound when a different user tries to update the list" do
+      owner = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      hacker = User.create!(
+        email: "hacker@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista Privada", user: owner)
+
+      sign_in hacker
+
+      expect do
+        patch list_path(list), params: { list: { title: "Tentativa de Invasao" } }
+      end.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
+  describe "DELETE /lists/:id" do
+    it "allows the owner to destroy the list" do
+      user = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista para Excluir", user: user)
+
+      sign_in user
+
+      expect do
+        delete list_path(list)
+      end.to change(List, :count).by(-1)
+
+      expect(response).to have_http_status(:found)
+      expect(response).to redirect_to(lists_path)
+    end
+
+    it "raises ActiveRecord::RecordNotFound when a different user tries to destroy the list" do
+      owner = User.create!(
+        email: "owner@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      hacker = User.create!(
+        email: "hacker@example.com",
+        password: "SecurePass123!",
+        password_confirmation: "SecurePass123!"
+      )
+
+      list = List.create!(title: "Lista Privada", user: owner)
+
+      sign_in hacker
+
+      expect do
+        delete list_path(list)
+      end.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+end
+```
+
+
+Nosso código está finalizado. Atuando como um Tech Lead, reescreva completamente o arquivo README.md na raiz do projeto.
+
+A documentação deve ser altamente profissional, focada para os avaliadores da V360, contendo:
+
+Título e Descrição: Nome do projeto e um resumo impactante (To-Do List reativa e segura).
+
+Stack Tecnológica: Ruby on Rails 8, PostgreSQL/SQLite, Tailwind CSS, Hotwire (Turbo/Stimulus), RSpec, Devise.
+
+Arquitetura e Decisões de Negócio: Destaque o uso de Extreme Programming (TDD/Small Releases), desenvolvimento guiado por IA (AI-Assisted Coding), e a identidade visual baseada no Brand Book da V360.
+
+Segurança (O Ponto Forte): Crie uma seção dedicada explicando como prevenimos vulnerabilidades do OWASP Top 10, especificamente a prevenção de IDOR (Insecure Direct Object Reference) nos controllers usando o escopo do current_user, garantindo o isolamento de dados entre clientes (mentalidade de compliance).
+
+Features Extras: Destaque a reatividade como SPA (sem reload), as tags de categorias e a exportação nativa para CSV.
+
+Instruções de Instalação e Testes: Como rodar o ./bin/dev e como rodar a suíte rspec.
+
+Me forneça o Markdown completo e bem formatado

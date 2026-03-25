@@ -1,4 +1,3 @@
-# spec/requests/items_spec.rb
 require "rails_helper"
 
 RSpec.describe "Items", type: :request do

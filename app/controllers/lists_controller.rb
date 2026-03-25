@@ -1,4 +1,3 @@
-# app/controllers/lists_controller.rb
 class ListsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_list, only: %i[show edit update destroy]

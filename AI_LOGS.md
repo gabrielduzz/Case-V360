@@ -1812,3 +1812,40 @@ Features Extras: Destaque a reatividade como SPA (sem reload), as tags de catego
 Instruções de Instalação e Testes: Como rodar o ./bin/dev e como rodar a suíte rspec.
 
 Me forneça o Markdown completo e bem formatado
+
+
+Recebemos feedback de UX para melhorar o Dashboard principal (app/views/lists/index.html.erb).
+Preciso que você reescreva a iteração dos cards de lista (@lists.each) com as seguintes regras de UI/UX:
+
+Card Inteiro Clicável: O card principal deve ter a classe relative. O link do título da lista (link_to list.title, list_path(list)) deve ganhar a classe after:absolute after:inset-0 para cobrir o card todo.
+
+Z-Index nos Botões: Para que os botões de Editar e Excluir continuem funcionando, adicione neles as classes relative z-10.
+
+Preview de Itens: Logo abaixo do título da lista, adicione uma div de preview. Faça um loop buscando no máximo 3 itens dessa lista (list.items.limit(3)). Exiba-os com texto pequeno (text-sm text-slate-500 truncate). Coloque uma bolinha sutil ao lado de cada um. Se a lista tiver mais de 3 itens, exiba um texto '+ X outras tarefas' embaixo.
+
+Me forneça apenas o trecho de código atualizado do loop de @lists no index.html.erb.
+
+O ícone de '?' para tarefas pendentes está confuso. Vamos refatorar o visual do botão de alternar status no arquivo app/views/items/_item.html.erb.
+
+Altere o button_to do status da seguinte forma:
+
+Remova o texto ? e OK.
+
+Se a tarefa estiver concluída (item.completed?), mostre um ícone SVG de 'Check' (✓) simples e elegante dentro do botão (fundo laranja #FF5C13, texto branco).
+
+Se a tarefa for pendente, o botão deve ser apenas um círculo vazio (fundo transparente, borda cinza ou roxa clara), sem texto ou ícone dentro.
+
+Me forneça apenas o código atualizado do arquivo _item.html.erb
+
+
+Temos dois problemas de fluidez de SPA nos formulários de Listas e Itens: recarregamentos visíveis e campos que continuam preenchidos quando o usuário clica em 'Voltar' no navegador (bfcache do Turbo).
+
+Preciso que você aplique estas correções:
+
+No arquivo app/views/items/_form.html.erb: Adicione autocomplete: "off" no campo de texto (description). Certifique-se de que o form está envelopado no turbo_frame_tag "new_item_form".
+
+No arquivo app/views/lists/_form.html.erb e app/views/lists/new.html.erb: Adicione autocomplete: "off" no campo de título.
+
+No arquivo app/controllers/items_controller.rb: Na action create, quando a tarefa for salva com sucesso (if @item.save), o bloco format.turbo_stream DEVE substituir o formulário atual por um form novo e vazio (Item.new), para limpar o input de texto sem recarregar a página. Verifique se o código já faz isso e corrija se necessário.
+
+Me forneça os códigos ajustados dessas views e a action create do controller.

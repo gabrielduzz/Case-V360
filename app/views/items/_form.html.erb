@@ -11,9 +11,10 @@
     <% end %>
 
     <div>
-      <%= form.label :description, "Descrição", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.label :description, "Descricao", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
       <%= form.text_field :description,
                           placeholder: "Ex: Revisar proposta comercial",
+                          autocomplete: "off",
                           class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
     </div>
 

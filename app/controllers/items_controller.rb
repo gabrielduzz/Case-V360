@@ -18,7 +18,7 @@ class ItemsController < ApplicationController
             turbo_stream.replace(
               "new_item_form",
               partial: "items/form",
-              locals: { list: @list, item: @list.items.build }
+              locals: { list: @list, item: Item.new }
             )
           ]
         end
@@ -37,6 +37,7 @@ class ItemsController < ApplicationController
       end
     end
   end
+
 
   def update
     @item = @list.items.find(params[:id])

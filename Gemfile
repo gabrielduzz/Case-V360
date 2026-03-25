@@ -64,6 +64,7 @@ end
 
 gem "devise"
 gem "pundit"
+gem "rack-attack"
 
 group :development, :test do
   gem "rspec-rails", "~> 8.0.4"

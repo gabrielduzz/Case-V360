@@ -16,7 +16,9 @@
     <p><%= f.label :password %> <i>(leave blank if you don't want to change it)</i></p>
     <p><%= f.password_field :password, autocomplete: "new-password" %></p>
     <% if @minimum_password_length %>
-      <p><em><%= @minimum_password_length %> characters minimum</em></p>
+      <p class="text-xs text-slate-500 mt-1">
+        Mínimo de <%= @minimum_password_length %> caracteres (inclua maiúscula, minúscula, número e símbolo).
+      </p>
     <% end %>
   </div>
 

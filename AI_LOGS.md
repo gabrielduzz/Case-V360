@@ -1849,3 +1849,11 @@ No arquivo app/views/lists/_form.html.erb e app/views/lists/new.html.erb: Adicio
 No arquivo app/controllers/items_controller.rb: Na action create, quando a tarefa for salva com sucesso (if @item.save), o bloco format.turbo_stream DEVE substituir o formulário atual por um form novo e vazio (Item.new), para limpar o input de texto sem recarregar a página. Verifique se o código já faz isso e corrija se necessário.
 
 Me forneça os códigos ajustados dessas views e a action create do controller.
+
+Tivemos dois efeitos colaterais com as últimas mudanças de UI na nossa To-Do List em Rails 8 com Tailwind:
+
+Bug do Clique Interceptado: No arquivo app/views/lists/index.html.erb, o botão de 'Excluir' e o link de 'Editar' no card da Lista não são mais clicáveis (o clique abre a lista). O pseudo-elemento after:absolute do título está cobrindo eles. Para corrigir isso, adicione a classe relative z-10 na div que envolve esses botões de ação (ou use form_class: "relative z-10" diretamente no button_to de exclusão, e class: "relative z-10 ..." no link_to de edição).
+
+Bug do Cache na Categoria: No formulário de nova tarefa (app/views/items/_form.html.erb), o campo de 'Categoria' continua sendo repreenchido ao usar o botão de voltar do navegador. Adicione autocomplete: "off" no input da categoria também.
+
+Me forneça apenas os trechos corrigidos do app/views/lists/index.html.erb (focando nos botões de ação do card) e do app/views/items/_form.html.erb

@@ -2,8 +2,14 @@
   <div class="flex items-center gap-3">
     <%= button_to list_item_path(item.list, item),
                   method: :patch,
-                  class: "inline-flex h-10 w-10 items-center justify-center rounded-full border transition #{item.completed? ? 'border-[#FF5C13] bg-[#FF5C13] text-white hover:bg-[#e65311]' : 'border-[#783DBC]/30 bg-[#f8f3fc] text-[#391B54] hover:border-[#783DBC]'}" do %>
-      <span class="text-sm font-bold"><%= item.completed? ? "OK" : "?" %></span>
+                  class: "inline-flex h-10 w-10 items-center justify-center rounded-full border transition #{item.completed? ? 'border-[#FF5C13] bg-[#FF5C13] text-white hover:bg-[#e65311]' : 'border-[#783DBC]/30 bg-transparent text-transparent hover:border-[#783DBC] hover:bg-[#f8f3fc]'}" do %>
+      <% if item.completed? %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.42.005L4.3 10.27a1 1 0 1 1 1.4-1.428l3.03 2.972 6.562-6.619a1 1 0 0 1 1.412-.005Z" clip-rule="evenodd" />
+        </svg>
+      <% else %>
+        <span class="sr-only">Marcar como concluida</span>
+      <% end %>
     <% end %>
 
     <div>

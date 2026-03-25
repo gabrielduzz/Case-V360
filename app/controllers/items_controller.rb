@@ -1,4 +1,3 @@
-# app/controllers/items_controller.rb
 class ItemsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_list

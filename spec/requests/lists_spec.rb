@@ -1,4 +1,3 @@
-# spec/requests/lists_spec.rb
 require "rails_helper"
 
 RSpec.describe "Lists", type: :request do

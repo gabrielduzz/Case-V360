@@ -38,10 +38,11 @@
                         edit_list_path(list),
                         class: "font-medium text-slate-500 transition hover:text-[#783DBC]" %>
 
-            <%= link_to "Excluir",
-                        list_path(list),
-                        data: { turbo_method: :delete, turbo_confirm: "Tem certeza?" },
-                        class: "font-medium text-red-600 transition hover:text-red-700" %>
+           <%= button_to "Excluir",
+              list_path(list),
+              method: :delete,
+              form: { data: { turbo_confirm: "Tem certeza que deseja excluir esta lista e todas as suas tarefas?" } },
+              class: "text-sm font-semibold text-red-600 hover:text-red-800 transition" %>
           </div>
         </div>
       <% end %>

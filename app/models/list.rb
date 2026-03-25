@@ -13,9 +13,9 @@ class List < ApplicationRecord
     csv_data = CSV.generate(col_sep: ";") do |csv|
       csv << [ "ID", "Descrição", "Categoria", "Concluída?", "Criada em" ]
 
-      items.find_each do |item|
+      items.order(:created_at).each_with_index do |item, index|
         csv << [
-          item.id,
+          index + 1,
           item.description,
           item.category,
           item.completed ? "Sim" : "Não",

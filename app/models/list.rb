@@ -5,7 +5,7 @@ class List < ApplicationRecord
 
   has_many :items, dependent: :destroy
 
-  validates :title, presence: true
+  validates :title, presence: true, length: { maximum: 60 }
 
   def to_csv
     bom = "\xEF\xBB\xBF"

@@ -28,41 +28,42 @@
   <% else %>
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
     <% @lists.each do |list| %>
-      <div class="relative flex h-full flex-col rounded-xl border-l-4 border-[#783DBC] bg-white p-6 shadow-sm transition hover:shadow-md">
-        
-        <%= link_to list.title,
-                    list_path(list),
-                    class: "text-lg font-semibold text-slate-800 transition hover:text-[#FF5C13] after:absolute after:inset-0" %>
+      <div class="relative rounded-xl border-l-4 border-[#783DBC] bg-white p-6 shadow-sm transition hover:shadow-md">
+      <%= link_to list.title,
+                  list_path(list),
+                  class: "text-lg font-semibold text-slate-800 transition hover:text-[#FF5C13] after:absolute after:inset-0" %>
 
-        <div class="mt-4 mb-6 flex-grow space-y-2">
-          <% preview_items = list.items.limit(3) %>
+      <div class="mt-4 space-y-2">
+        <% preview_items = list.items.limit(3) %>
 
-          <% preview_items.each do |item| %>
-            <div class="flex items-center gap-2 relative z-10">
-              <span class="h-1.5 w-1.5 rounded-full bg-slate-300"></span>
-              <p class="truncate text-sm text-slate-500"><%= item.description %></p>
-            </div>
-          <% end %>
+        <% preview_items.each do |item| %>
+          <div class="flex items-center gap-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-slate-300"></span>
+            <p class="truncate text-sm text-slate-500"><%= item.title.presence || item.description %></p>
+          </div>
+        <% end %>
 
-          <% if list.items.count > 3 %>
-            <p class="pt-1 text-sm font-medium text-[#783DBC] relative z-10">
-              + <%= list.items.count - 3 %> outras tarefas
-            </p>
-          <% end %>
-        </div>
+        <% if list.items.count > 3 %>
+          <p class="pt-1 text-sm font-medium text-[#783DBC]">
+            + <%= list.items.count - 3 %> outras tarefas
+          </p>
+        <% end %>
+      </div>
 
-        <div class="relative z-20 mt-auto flex items-center justify-end gap-4 text-sm border-t border-slate-100 pt-4">
+      <div class="relative z-30 mt-auto flex items-center justify-end gap-4 text-sm border-t border-slate-100 pt-4">
+          
           <%= link_to "Editar",
                       edit_list_path(list),
-                      class: "font-medium text-slate-500 transition hover:text-[#783DBC]" %>
+                      class: "relative z-30 font-medium text-slate-500 transition hover:text-[#783DBC]" %>
 
           <%= button_to "Excluir",
                         list_path(list),
                         method: :delete,
-                        form: { data: { turbo_confirm: "Tem certeza que deseja excluir?" } },
-                        class: "font-medium text-red-600 transition hover:text-red-700" %>
+                        form_class: "relative z-30",
+                        form: { data: { turbo_confirm: "Tem certeza que deseja excluir esta lista?" } },
+                        class: "font-medium text-red-600 transition hover:text-red-700 cursor-pointer" %>
         </div>
-      </div>
+
     <% end %>
 
     </div>

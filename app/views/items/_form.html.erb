@@ -18,6 +18,7 @@
       <%= form.text_field :title,
                           required: true,
                           autocomplete: "off",
+                          maxlength: 60,
                           placeholder: "Ex: Finalizar proposta",
                           class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
     </div>
@@ -25,10 +26,11 @@
     <div>
       <%= form.label :description, "Descrição", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
       <%= form.text_area :description,
-                         rows: 4,
-                         autocomplete: "off",
-                         placeholder: "Detalhes opcionais da tarefa",
-                         class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
+                        rows: 4,
+                        autocomplete: "off",
+                        maxlength: 255,
+                        placeholder: "Detalhes opcionais da tarefa",
+                        class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
     </div>
 
     <div>

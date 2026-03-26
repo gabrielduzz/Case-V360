@@ -510,7 +510,7 @@ end
 
     <%= form_with(model: @list, class: "mt-6 space-y-6") do |form| %>
       <div>
-        <%= form.label :title, "Título", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.label :title, "Titulo", class: "mb-2 block text-sm font-medium text-slate-700" %>
         <%= form.text_field :title,
                             class: "block w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" %>
       </div>
@@ -586,15 +586,15 @@ describe "PATCH /lists/:id" do
       password_confirmation: "SecurePass123!"
     )
 
-    list = List.create!(title: "Título Antigo", user: user)
+    list = List.create!(title: "Titulo Antigo", user: user)
 
     sign_in user
 
-    patch list_path(list), params: { list: { title: "Título Atualizado" } }
+    patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
 
     expect(response).to have_http_status(:found)
     expect(response).to redirect_to(lists_path)
-    expect(list.reload.title).to eq("Título Atualizado")
+    expect(list.reload.title).to eq("Titulo Atualizado")
   end
 
   it "raises ActiveRecord::RecordNotFound when a different user tries to update the list" do
@@ -771,7 +771,7 @@ end
 
     <%= form_with(model: @list, class: "mt-6 space-y-6") do |form| %>
       <div>
-        <%= form.label :title, "Título", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.label :title, "Titulo", class: "mb-2 block text-sm font-medium text-slate-700" %>
         <%= form.text_field :title,
                             class: "block w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" %>
       </div>
@@ -1715,15 +1715,15 @@ RSpec.describe "Lists", type: :request do
         password_confirmation: "SecurePass123!"
       )
 
-      list = List.create!(title: "Título Antigo", user: user)
+      list = List.create!(title: "Titulo Antigo", user: user)
 
       sign_in user
 
-      patch list_path(list), params: { list: { title: "Título Atualizado" } }
+      patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
 
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(lists_path)
-      expect(list.reload.title).to eq("Título Atualizado")
+      expect(list.reload.title).to eq("Titulo Atualizado")
     end
 
     it "raises ActiveRecord::RecordNotFound when a different user tries to update the list" do
@@ -1873,3 +1873,13 @@ Preciso melhorar a ordenação das tarefas. As tarefas concluídas (completed: t
 Modifique o controller ou o model List para garantir que list.items sempre venha ordenado dessa forma (ex: order(completed: :asc, created_at: :desc)).
 
 Para manter a fluidez de SPA com o Turbo, quando eu marcar uma tarefa como concluída ou pendente no ItemsController (action update), o turbo_stream não deve apenas dar o 'replace' na tarefa, ele precisa reordenar visualmente a lista na tela. Me mostre como fazer o turbo_stream remover o item da posição atual e anexá-lo (append ou prepend) na lista usando o Hotwire para criar esse efeito de mover para baixo/cima.
+
+Preciso aplicar limites de caracteres no back-end e front-end para as tarefas, além de melhorar o espaçamento visual entre os cards.
+
+Back-end (app/models/item.rb): Adicione a validação de tamanho (length) com máximo de 15 caracteres para o title e 30 caracteres para a description.
+
+Front-end (app/views/items/_form.html.erb): Adicione o atributo HTML maxlength nos campos de input do title (60) e description (255) para travar a digitação do usuário no limite correto.
+
+Espaçamento (app/views/lists/show.html.erb): A div container que envolve a listagem das tarefas (geralmente <div id="items"> ou similar) precisa de um espaçamento vertical. Adicione as classes do Tailwind flex flex-col gap-4 ou space-y-4 nela para separar os cards.
+
+Me forneça os trechos atualizados desses três arquivos.

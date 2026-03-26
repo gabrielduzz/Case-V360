@@ -510,7 +510,7 @@ end
 
     <%= form_with(model: @list, class: "mt-6 space-y-6") do |form| %>
       <div>
-        <%= form.label :title, "Titulo", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.label :title, "Título", class: "mb-2 block text-sm font-medium text-slate-700" %>
         <%= form.text_field :title,
                             class: "block w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" %>
       </div>
@@ -586,15 +586,15 @@ describe "PATCH /lists/:id" do
       password_confirmation: "SecurePass123!"
     )
 
-    list = List.create!(title: "Titulo Antigo", user: user)
+    list = List.create!(title: "Título Antigo", user: user)
 
     sign_in user
 
-    patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
+    patch list_path(list), params: { list: { title: "Título Atualizado" } }
 
     expect(response).to have_http_status(:found)
     expect(response).to redirect_to(lists_path)
-    expect(list.reload.title).to eq("Titulo Atualizado")
+    expect(list.reload.title).to eq("Título Atualizado")
   end
 
   it "raises ActiveRecord::RecordNotFound when a different user tries to update the list" do
@@ -771,7 +771,7 @@ end
 
     <%= form_with(model: @list, class: "mt-6 space-y-6") do |form| %>
       <div>
-        <%= form.label :title, "Titulo", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.label :title, "Título", class: "mb-2 block text-sm font-medium text-slate-700" %>
         <%= form.text_field :title,
                             class: "block w-full rounded-lg border border-slate-300 px-4 py-2 text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" %>
       </div>
@@ -1715,15 +1715,15 @@ RSpec.describe "Lists", type: :request do
         password_confirmation: "SecurePass123!"
       )
 
-      list = List.create!(title: "Titulo Antigo", user: user)
+      list = List.create!(title: "Título Antigo", user: user)
 
       sign_in user
 
-      patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
+      patch list_path(list), params: { list: { title: "Título Atualizado" } }
 
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(lists_path)
-      expect(list.reload.title).to eq("Titulo Atualizado")
+      expect(list.reload.title).to eq("Título Atualizado")
     end
 
     it "raises ActiveRecord::RecordNotFound when a different user tries to update the list" do
@@ -1857,3 +1857,19 @@ Bug do Clique Interceptado: No arquivo app/views/lists/index.html.erb, o botão 
 Bug do Cache na Categoria: No formulário de nova tarefa (app/views/items/_form.html.erb), o campo de 'Categoria' continua sendo repreenchido ao usar o botão de voltar do navegador. Adicione autocomplete: "off" no input da categoria também.
 
 Me forneça apenas os trechos corrigidos do app/views/lists/index.html.erb (focando nos botões de ação do card) e do app/views/items/_form.html.erb
+
+Preciso expandir o modelo Item da nossa To-Do List em Rails 8. Atualmente ele só tem description e category. Quero adicionar title (string) e due_date (datetime).
+
+Me dê o comando exato do rails generate migration para adicionar esses dois campos na tabela items.
+
+Atualize o app/controllers/items_controller.rb para permitir esses novos campos no strong parameters (método item_params).
+
+Atualize o arquivo app/views/items/_form.html.erb (que usa Tailwind CSS) para incluir os inputs de title (obrigatório), e due_date (campo de data/hora), além de manter a description como um text_area (opcional).
+
+Adicione a validação de presença para o title no app/models/item.rb
+
+Preciso melhorar a ordenação das tarefas. As tarefas concluídas (completed: true) devem sempre ir para o final da lista, enquanto as pendentes ficam no topo, ordenadas da mais nova para a mais antiga.
+
+Modifique o controller ou o model List para garantir que list.items sempre venha ordenado dessa forma (ex: order(completed: :asc, created_at: :desc)).
+
+Para manter a fluidez de SPA com o Turbo, quando eu marcar uma tarefa como concluída ou pendente no ItemsController (action update), o turbo_stream não deve apenas dar o 'replace' na tarefa, ele precisa reordenar visualmente a lista na tela. Me mostre como fazer o turbo_stream remover o item da posição atual e anexá-lo (append ou prepend) na lista usando o Hotwire para criar esse efeito de mover para baixo/cima.

@@ -160,15 +160,15 @@ RSpec.describe "Lists", type: :request do
         password_confirmation: "SecurePass123!"
       )
 
-      list = List.create!(title: "Titulo Antigo", user: user)
+      list = List.create!(title: "Título Antigo", user: user)
 
       sign_in user
 
-      patch list_path(list), params: { list: { title: "Titulo Atualizado" } }
+      patch list_path(list), params: { list: { title: "Título Atualizado" } }
 
       expect(response).to have_http_status(:found)
       expect(response).to redirect_to(lists_path)
-      expect(list.reload.title).to eq("Titulo Atualizado")
+      expect(list.reload.title).to eq("Título Atualizado")
     end
 
     it "returns not found when a different user tries to update the list" do

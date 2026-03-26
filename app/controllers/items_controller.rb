@@ -24,7 +24,7 @@ class ItemsController < ApplicationController
         end
       else
         format.html do
-          @items = @list.items.order(created_at: :desc)
+          @items = @list.items
           render "lists/show", status: :unprocessable_entity
         end
         format.turbo_stream do
@@ -50,11 +50,26 @@ class ItemsController < ApplicationController
     respond_to do |format|
       format.html { redirect_to list_path(@list) }
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace(
-          ActionView::RecordIdentifier.dom_id(@item),
-          partial: "items/item",
-          locals: { item: @item }
-        )
+        streams = [
+          turbo_stream.remove(ActionView::RecordIdentifier.dom_id(@item))
+        ]
+
+        streams <<
+          if @item.completed?
+            turbo_stream.append(
+              "items",
+              partial: "items/item",
+              locals: { item: @item }
+            )
+          else
+            turbo_stream.prepend(
+              "items",
+              partial: "items/item",
+              locals: { item: @item }
+            )
+          end
+
+        render turbo_stream: streams
       end
     end
   end
@@ -78,6 +93,6 @@ class ItemsController < ApplicationController
   end
 
   def item_params
-    params.require(:item).permit(:description, :category, :completed)
+    params.require(:item).permit(:title, :description, :category, :due_date, :completed)
   end
 end

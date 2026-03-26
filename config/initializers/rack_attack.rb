@@ -5,10 +5,10 @@ class Rack::Attack
     end
   end
 
-  self.throttled_response = lambda do |env|
-    [ 429,
-      { "Content-Type" => "text/plain" },
-      [ "Muitas tentativas de login. Tente novamente em alguns segundos.\n" ]
-    ]
-  end
+    self.throttled_responder = lambda do |env|
+      [ 429,
+        { "Content-Type" => "text/plain" },
+        [ "Acalme-se! Muitas tentativas de login. Tente novamente em alguns segundos.\n" ]
+      ]
+    end
 end

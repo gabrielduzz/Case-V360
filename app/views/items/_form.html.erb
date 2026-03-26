@@ -1,21 +1,34 @@
 <%= turbo_frame_tag "new_item_form" do %>
   <%= form_with(model: [list, item], class: "mt-6 space-y-4") do |form| %>
-    <% if item.errors.any? %>
-      <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-        <ul class="space-y-1">
-          <% item.errors.full_messages.each do |message| %>
+    <% if form.object.errors.any? %>
+      <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-sm">
+        <p class="font-semibold">Corrija os campos abaixo:</p>
+
+        <ul class="mt-2 space-y-1">
+          <% form.object.errors.full_messages.each do |message| %>
             <li><%= message %></li>
           <% end %>
         </ul>
       </div>
     <% end %>
 
+
     <div>
-      <%= form.label :description, "Descricao", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
-      <%= form.text_field :description,
-                          placeholder: "Ex: Revisar proposta comercial",
+      <%= form.label :title, "Título", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.text_field :title,
+                          required: true,
                           autocomplete: "off",
+                          placeholder: "Ex: Finalizar proposta",
                           class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
+    </div>
+
+    <div>
+      <%= form.label :description, "Descrição", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.text_area :description,
+                         rows: 4,
+                         autocomplete: "off",
+                         placeholder: "Detalhes opcionais da tarefa",
+                         class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
     </div>
 
     <div>
@@ -26,6 +39,11 @@
                           class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
     </div>
 
+    <div>
+      <%= form.label :due_date, "Prazo", class: "mb-2 block text-sm font-semibold text-[#391B54]" %>
+      <%= form.datetime_local_field :due_date,
+                                    class: "block w-full rounded-2xl border border-[#783DBC]/20 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-[#783DBC] focus:ring-2 focus:ring-[#783DBC]/20" %>
+    </div>
 
     <%= form.submit "Adicionar tarefa",
                     class: "inline-flex w-full items-center justify-center rounded-2xl bg-[#FF5C13] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#e65311]" %>

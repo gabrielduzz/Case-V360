@@ -1,0 +1,21 @@
+pt-BR:
+  activerecord:
+    models:
+      list: "Lista"
+      item: "Tarefa"
+    attributes:
+      list:
+        title: "Título"
+      item:
+        title: "Título"
+        description: "Descrição"
+        category: "Categoria"
+        due_date: "Prazo"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "não pode ficar em branco"
+      required: "é obrigatorio"
+      too_long: "é muito longo (maximo de %{count} caracteres)"
+      too_short: "é muito curto (minimo de %{count} caracteres)"
+      invalid: "nao é valido"

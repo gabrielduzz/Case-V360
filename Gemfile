@@ -70,7 +70,7 @@ group :development, :test do
   gem "rspec-rails", "~> 8.0.4"
   gem "factory_bot_rails"
   gem "faker"
-
+  gem "railroady"
   gem "rubocop-rails", require: false
   gem "rubocop-rspec", require: false
 end

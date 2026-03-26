@@ -199,7 +199,7 @@ RSpec.describe "Lists", type: :request do
         delete list_path(list)
       end.to change(List, :count).by(-1)
 
-      expect(response).to have_http_status(:found)
+      expect(response).to have_http_status(:see_other)
       expect(response).to redirect_to(lists_path)
     end
 

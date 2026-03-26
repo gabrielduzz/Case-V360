@@ -38,7 +38,6 @@ class ItemsController < ApplicationController
     end
   end
 
-
   def update
     @item = @list.items.find(params[:id])
 
